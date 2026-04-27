@@ -1,0 +1,395 @@
+import React, { useState, useCallback, useMemo } from 'react';
+import {
+  View,
+  Text,
+  StyleSheet,
+  TouchableOpacity,
+  FlatList,
+  TextInput,
+  Image,
+  ActivityIndicator,
+} from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import LinearGradient from 'react-native-linear-gradient';
+import { useNavigation } from '@react-navigation/native';
+import { useStore, Track } from '../store/useStore';
+import { playTrack } from '../services/PlayerService';
+import { colors, typography, radius, spacing } from '../theme/theme';
+
+// ─── Search Screen ─────────────────────────────────────────────────────────────
+const GENRE_CATEGORIES = [
+  { label: 'Hip-Hop', emoji: '🎤', keywords: ['hip hop', 'rap', 'trap', 'hiphop'] },
+  { label: 'Electronic', emoji: '🎛️', keywords: ['edm', 'house', 'techno', 'electronic', 'dance', 'trance'] },
+  { label: 'R&B / Soul', emoji: '🎸', keywords: ['rnb', 'r&b', 'soul', 'funk', 'motown'] },
+  { label: 'Pop', emoji: '🎵', keywords: ['pop'] },
+  { label: 'Rock', emoji: '🤘', keywords: ['rock', 'metal', 'punk', 'indie', 'alternative'] },
+  { label: 'Jazz', emoji: '🎷', keywords: ['jazz', 'blues', 'swing'] },
+  { label: 'Classical', emoji: '🎻', keywords: ['classical', 'orchestra', 'symphony', 'opera'] },
+  { label: 'Afrobeats', emoji: '🥁', keywords: ['afro', 'afrobeat', 'afrobeats', 'amapiano', 'afropop'] },
+  { label: 'Reggae', emoji: '🏝️', keywords: ['reggae', 'dancehall', 'ska'] },
+  { label: 'Podcast', emoji: '🎙️', keywords: ['podcast', 'audio', 'talk'] },
+  { label: 'Liked', emoji: '❤️', keywords: ['__liked__'] },
+  { label: 'Recently Added', emoji: '🆕', keywords: ['__recent__'] },
+];
+
+export function SearchScreen() {
+  const insets = useSafeAreaInsets();
+  const navigation = useNavigation<any>();
+  const { tracks, likedTrackIds, setCurrentTrack, setQueue } = useStore();
+
+  const [query, setQuery] = useState('');
+  const [activeCategory, setActiveCategory] = useState<string | null>(null);
+
+  // Derive results based on text query OR category filter
+  const results = useMemo((): Track[] => {
+    if (!query.trim() && !activeCategory) return [];
+
+    let pool = tracks;
+
+    // Category filter
+    if (activeCategory) {
+      const cat = GENRE_CATEGORIES.find((c) => c.label === activeCategory);
+      if (cat) {
+        if (cat.keywords.includes('__liked__')) {
+          pool = tracks.filter((t) => likedTrackIds.includes(t.id));
+        } else if (cat.keywords.includes('__recent__')) {
+          pool = [...tracks].sort((a, b) => (b.dateAdded ?? 0) - (a.dateAdded ?? 0)).slice(0, 30);
+        } else {
+          pool = tracks.filter((t) => {
+            const hay = `${t.title} ${t.artist} ${t.album}`.toLowerCase();
+            return cat.keywords.some((kw) => hay.includes(kw));
+          });
+        }
+      }
+    }
+
+    // Text search on top of pool
+    if (query.trim()) {
+      const q = query.toLowerCase();
+      pool = pool.filter(
+        (t) =>
+          t.title.toLowerCase().includes(q) ||
+          t.artist.toLowerCase().includes(q) ||
+          t.album.toLowerCase().includes(q),
+      );
+    }
+
+    return pool;
+  }, [query, activeCategory, tracks, likedTrackIds]);
+
+  const handlePlay = useCallback(async (track: Track) => {
+    const source = results.length > 0 ? results : tracks;
+    setCurrentTrack(track);
+    setQueue(source);
+    await playTrack(track, source);
+    navigation.navigate('NowPlaying');
+  }, [results, tracks, navigation]);
+
+  const handleCategoryPress = useCallback((label: string) => {
+    setActiveCategory((prev) => (prev === label ? null : label));
+    setQuery('');
+  }, []);
+
+  return (
+    <View style={[styles.screen, { paddingTop: insets.top }]}>
+      {/* Header */}
+      <View style={styles.header}>
+        <Text style={styles.headerTitle}>Search</Text>
+      </View>
+
+      {/* Search bar */}
+      <View style={styles.searchBar}>
+        <Text style={styles.searchIcon}>🔍</Text>
+        <TextInput
+          style={styles.searchInput}
+          placeholder="Songs, artists, albums…"
+          placeholderTextColor={colors.textTertiary}
+          value={query}
+          onChangeText={setQuery}
+          returnKeyType="search"
+          autoCorrect={false}
+          autoCapitalize="none"
+        />
+        {(query.length > 0 || activeCategory) && (
+          <TouchableOpacity
+            onPress={() => { setQuery(''); setActiveCategory(null); }}
+            hitSlop={12}
+          >
+            <Text style={styles.clearIcon}>✕</Text>
+          </TouchableOpacity>
+        )}
+      </View>
+
+      {/* Genre categories */}
+      {!query.trim() && (
+        <View style={styles.categoriesSection}>
+          <Text style={styles.catSectionTitle}>Browse by Genre</Text>
+          <FlatList
+            data={GENRE_CATEGORIES}
+            numColumns={2}
+            keyExtractor={(item) => item.label}
+            contentContainerStyle={styles.catGrid}
+            columnWrapperStyle={styles.catRow}
+            scrollEnabled={false}
+            renderItem={({ item }) => (
+              <TouchableOpacity
+                style={[
+                  styles.catCard,
+                  activeCategory === item.label && styles.catCardActive,
+                ]}
+                onPress={() => handleCategoryPress(item.label)}
+                activeOpacity={0.8}
+              >
+                <Text style={styles.catEmoji}>{item.emoji}</Text>
+                <Text style={[
+                  styles.catLabel,
+                  activeCategory === item.label && { color: colors.accent },
+                ]}>
+                  {item.label}
+                </Text>
+              </TouchableOpacity>
+            )}
+          />
+        </View>
+      )}
+
+      {/* Results */}
+      {(query.trim() || activeCategory) && (
+        <FlatList
+          data={results}
+          keyExtractor={(item) => item.id}
+          contentContainerStyle={[
+            styles.resultsList,
+            { paddingBottom: insets.bottom + 150 },
+          ]}
+          ListEmptyComponent={
+            <View style={styles.noResults}>
+              <Text style={styles.noResultsText}>No results found</Text>
+            </View>
+          }
+          ListHeaderComponent={
+            results.length > 0 ? (
+              <Text style={styles.resultsCount}>{results.length} result{results.length !== 1 ? 's' : ''}</Text>
+            ) : null
+          }
+          renderItem={({ item }) => (
+            <SearchResultRow track={item} onPress={handlePlay} />
+          )}
+          showsVerticalScrollIndicator={false}
+        />
+      )}
+
+      {/* Empty state */}
+      {!query.trim() && !activeCategory && (
+        <View style={styles.emptySearch}>
+          <Text style={styles.emptySearchText}>
+            Search your music library or browse by genre above
+          </Text>
+        </View>
+      )}
+    </View>
+  );
+}
+
+function SearchResultRow({ track, onPress }: { track: Track; onPress: (t: Track) => void }) {
+  return (
+    <TouchableOpacity style={styles.resultRow} onPress={() => onPress(track)} activeOpacity={0.7}>
+      {track.artwork ? (
+        <Image source={{ uri: track.artwork }} style={styles.resultArt} resizeMode="cover" />
+      ) : (
+        <LinearGradient colors={[colors.accent + '80', colors.purple + '80']} style={styles.resultArt}>
+          <Text style={{ color: 'rgba(255,255,255,0.7)', fontSize: 16 }}>♪</Text>
+        </LinearGradient>
+      )}
+      <View style={styles.resultMeta}>
+        <Text style={styles.resultTitle} numberOfLines={1}>{track.title}</Text>
+        <Text style={styles.resultArtist} numberOfLines={1}>{track.artist}</Text>
+      </View>
+      <TouchableOpacity hitSlop={12} style={styles.playBtn} onPress={() => onPress(track)}>
+        <Text style={{ color: colors.accent, fontSize: 20 }}>▶</Text>
+      </TouchableOpacity>
+    </TouchableOpacity>
+  );
+}
+
+// ─── Radio Screen ──────────────────────────────────────────────────────────────
+const STATIONS = [
+  { id: '1', name: 'Chill Vibes', genre: 'Lo-Fi / Chill', emoji: '🌙', color: '#4a90d9' },
+  { id: '2', name: 'Hip-Hop Central', genre: 'Hip-Hop / Trap', emoji: '🎤', color: '#e84393' },
+  { id: '3', name: 'Electronic Pulse', genre: 'EDM / Dance', emoji: '⚡', color: '#7b52ab' },
+  { id: '4', name: 'R&B Smooth', genre: 'R&B / Soul', emoji: '🎸', color: '#ff7043' },
+  { id: '5', name: 'Jazz Lounge', genre: 'Jazz / Blues', emoji: '🎷', color: '#26a69a' },
+  { id: '6', name: 'Rock Arena', genre: 'Rock / Metal', emoji: '🤘', color: '#ef5350' },
+];
+
+export function RadioScreen() {
+  const insets = useSafeAreaInsets();
+  const [playing, setPlaying] = useState<string | null>(null);
+
+  return (
+    <View style={[styles.screen, { paddingTop: insets.top }]}>
+      <View style={styles.header}>
+        <Text style={styles.headerTitle}>Radio</Text>
+      </View>
+
+      <Text style={styles.radioSubtitle}>Live radio streams</Text>
+
+      <FlatList
+        data={STATIONS}
+        keyExtractor={(item) => item.id}
+        contentContainerStyle={[styles.stationList, { paddingBottom: insets.bottom + 150 }]}
+        renderItem={({ item }) => (
+          <TouchableOpacity
+            style={[styles.stationCard, playing === item.id && styles.stationCardActive]}
+            onPress={() => {
+              // TODO: wire up a real stream URL per station
+              setPlaying((prev) => (prev === item.id ? null : item.id));
+            }}
+            activeOpacity={0.8}
+          >
+            <LinearGradient
+              colors={[item.color + 'dd', item.color + '66']}
+              style={styles.stationGradient}
+              start={{ x: 0, y: 0 }}
+              end={{ x: 1, y: 1 }}
+            />
+            <Text style={styles.stationEmoji}>{item.emoji}</Text>
+            <View style={styles.stationInfo}>
+              <Text style={styles.stationName}>{item.name}</Text>
+              <Text style={styles.stationGenre}>{item.genre}</Text>
+            </View>
+            <View style={styles.stationPlayBtn}>
+              <Text style={{ color: '#fff', fontSize: playing === item.id ? 16 : 18 }}>
+                {playing === item.id ? '⏸' : '▶'}
+              </Text>
+            </View>
+          </TouchableOpacity>
+        )}
+        showsVerticalScrollIndicator={false}
+      />
+    </View>
+  );
+}
+
+// ─── Styles ────────────────────────────────────────────────────────────────────
+const styles = StyleSheet.create({
+  screen: { flex: 1, backgroundColor: colors.bg0 },
+  header: { paddingHorizontal: spacing.xl, paddingBottom: 10 },
+  headerTitle: { ...typography.largeTitle, color: colors.text },
+  // Search
+  searchBar: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    marginHorizontal: spacing.xl,
+    marginBottom: 20,
+    backgroundColor: colors.bg3,
+    borderRadius: radius.full,
+    paddingHorizontal: 14,
+    paddingVertical: 10,
+    gap: 10,
+  },
+  searchIcon: { fontSize: 16 },
+  searchInput: {
+    flex: 1,
+    ...typography.body,
+    color: colors.text,
+    padding: 0,
+    margin: 0,
+  },
+  clearIcon: { color: colors.textSecondary, fontSize: 14 },
+  categoriesSection: { paddingHorizontal: spacing.xl },
+  catSectionTitle: { ...typography.title3, color: colors.text, marginBottom: 14 },
+  catGrid: { gap: 10 },
+  catRow: { gap: 10, marginBottom: 10 },
+  catCard: {
+    flex: 1,
+    backgroundColor: colors.bg3,
+    borderRadius: radius.lg,
+    padding: 16,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 10,
+    borderWidth: 1,
+    borderColor: 'transparent',
+  },
+  catCardActive: {
+    borderColor: colors.accentBorder,
+    backgroundColor: colors.accentSoft,
+  },
+  catEmoji: { fontSize: 22 },
+  catLabel: { ...typography.subhead, color: colors.text, fontWeight: '600', flex: 1 },
+  // Results
+  resultsList: { paddingHorizontal: spacing.xl },
+  resultsCount: {
+    ...typography.footnote,
+    color: colors.textTertiary,
+    marginBottom: 10,
+    fontWeight: '600',
+    textTransform: 'uppercase',
+    letterSpacing: 0.6,
+  },
+  resultRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 12,
+    paddingVertical: 9,
+    borderBottomWidth: StyleSheet.hairlineWidth,
+    borderBottomColor: colors.separator,
+  },
+  resultArt: { width: 48, height: 48, borderRadius: radius.sm, alignItems: 'center', justifyContent: 'center' },
+  resultMeta: { flex: 1 },
+  resultTitle: { ...typography.subhead, fontWeight: '600', color: colors.text },
+  resultArtist: { ...typography.caption1, color: colors.textSecondary, marginTop: 2 },
+  playBtn: { padding: 8 },
+  noResults: { paddingTop: 40, alignItems: 'center' },
+  noResultsText: { ...typography.subhead, color: colors.textTertiary },
+  emptySearch: {
+    flex: 1,
+    alignItems: 'center',
+    justifyContent: 'center',
+    paddingHorizontal: 40,
+    paddingBottom: 80,
+  },
+  emptySearchText: {
+    ...typography.subhead,
+    color: colors.textTertiary,
+    textAlign: 'center',
+    lineHeight: 22,
+  },
+  // Radio
+  radioSubtitle: {
+    ...typography.footnote,
+    color: colors.textTertiary,
+    paddingHorizontal: spacing.xl,
+    marginBottom: 18,
+    textTransform: 'uppercase',
+    letterSpacing: 0.8,
+    fontWeight: '600',
+  },
+  stationList: { paddingHorizontal: spacing.xl, gap: 12 },
+  stationCard: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    borderRadius: radius.xl,
+    overflow: 'hidden',
+    padding: 18,
+    gap: 14,
+    marginBottom: 4,
+    borderWidth: 1,
+    borderColor: colors.border,
+  },
+  stationCardActive: { borderColor: colors.accent },
+  stationGradient: { ...StyleSheet.absoluteFillObject, opacity: 0.25 },
+  stationEmoji: { fontSize: 28 },
+  stationInfo: { flex: 1 },
+  stationName: { ...typography.headline, color: colors.text },
+  stationGenre: { ...typography.footnote, color: colors.textSecondary, marginTop: 3 },
+  stationPlayBtn: {
+    width: 40,
+    height: 40,
+    borderRadius: 20,
+    backgroundColor: 'rgba(255,255,255,0.15)',
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+});

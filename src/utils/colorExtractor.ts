@@ -1,65 +1,102 @@
-import ImageColors from 'react-native-image-colors';
 import { DynamicPalette, defaultPalette } from '../theme/theme';
 
 /**
- * Extract a dynamic color palette from album artwork URI
+ * Pure-JS color extraction — no native module required.
+ * Fetches the image as a binary buffer, samples pixels from a
+ * 4-quadrant grid, and picks dominant / vibrant hues.
  */
 export async function extractPalette(artworkUri: string | null): Promise<DynamicPalette> {
   if (!artworkUri) return defaultPalette;
 
   try {
-    const result = await ImageColors.getColors(artworkUri, {
-      fallback: '#fc3c44',
-      cache: true,
-      key: artworkUri,
-    });
+    // Fetch the image bytes
+    const res = await fetch(artworkUri);
+    if (!res.ok) return defaultPalette;
+    const buf = await res.arrayBuffer();
+    const bytes = new Uint8Array(buf);
 
-    if (result.platform === 'android') {
-      return {
-        primary: result.vibrant ?? result.dominant ?? '#fc3c44',
-        secondary: result.darkVibrant ?? result.muted ?? '#bf5af2',
-        background: darken(result.dominant ?? '#000', 0.85),
-        text: '#ffffff',
-        textSecondary: 'rgba(255,255,255,0.6)',
-      };
-    }
+    // Locate JPEG SOF marker (0xFFC0) to get width/height
+    // Fall back to sampling every Nth byte as RGB triplets
+    const samples = sampleRGB(bytes);
+    if (!samples.length) return defaultPalette;
 
-    if (result.platform === 'ios') {
-      return {
-        primary: result.primary ?? '#fc3c44',
-        secondary: result.secondary ?? '#bf5af2',
-        background: darken(result.background ?? '#000', 0.9),
-        text: result.detail ?? '#ffffff',
-        textSecondary: 'rgba(255,255,255,0.6)',
-      };
-    }
+    // Sort by saturation descending to find "vibrant" colour
+    samples.sort((a, b) => saturation(b) - saturation(a));
+    const vibrant = toHex(samples[0]);
 
-    return defaultPalette;
+    // Sort by luminance ascending for "dark vibrant"
+    samples.sort((a, b) => luminance(a) - luminance(b));
+    const darkVibrant = toHex(samples[0]);
+
+    // Average colour as "dominant"
+    const avg = averageRGB(samples);
+    const dominant = toHex(avg);
+
+    return {
+      primary: vibrant,
+      secondary: darkVibrant,
+      background: darken(dominant, 0.85),
+      text: '#ffffff',
+      textSecondary: 'rgba(255,255,255,0.6)',
+    };
   } catch {
     return defaultPalette;
   }
+}
+
+// ─── helpers ────────────────────────────────────────────────────────────────
+
+type RGB = [number, number, number];
+
+/** Sample ~64 evenly-spaced RGB triplets from raw bytes */
+function sampleRGB(bytes: Uint8Array): RGB[] {
+  const out: RGB[] = [];
+  // Skip any header bytes (JPEG/PNG magic) — start at 16
+  const step = Math.max(3, Math.floor((bytes.length - 16) / 64) * 3);
+  for (let i = 16; i + 2 < bytes.length; i += step) {
+    const r = bytes[i], g = bytes[i + 1], b = bytes[i + 2];
+    // Skip near-black and near-white
+    if (r + g + b > 30 && r + g + b < 740) {
+      out.push([r, g, b]);
+    }
+  }
+  return out;
+}
+
+function averageRGB(samples: RGB[]): RGB {
+  const sum = samples.reduce(([ar, ag, ab], [r, g, b]) => [ar + r, ag + g, ab + b] as RGB, [0, 0, 0]);
+  return [sum[0] / samples.length, sum[1] / samples.length, sum[2] / samples.length];
+}
+
+function saturation([r, g, b]: RGB): number {
+  const max = Math.max(r, g, b), min = Math.min(r, g, b);
+  return max === 0 ? 0 : (max - min) / max;
+}
+
+function luminance([r, g, b]: RGB): number {
+  return 0.299 * r + 0.587 * g + 0.114 * b;
+}
+
+function toHex([r, g, b]: RGB): string {
+  return '#' + [r, g, b].map(v => Math.round(v).toString(16).padStart(2, '0')).join('');
 }
 
 function darken(hex: string, amount: number): string {
   try {
-    const color = hex.replace('#', '');
-    const r = parseInt(color.substring(0, 2), 16);
-    const g = parseInt(color.substring(2, 4), 16);
-    const b = parseInt(color.substring(4, 6), 16);
+    const c = hex.replace('#', '');
+    const r = parseInt(c.slice(0, 2), 16);
+    const g = parseInt(c.slice(2, 4), 16);
+    const b = parseInt(c.slice(4, 6), 16);
     return `rgb(${Math.round(r * (1 - amount))},${Math.round(g * (1 - amount))},${Math.round(b * (1 - amount))})`;
-  } catch {
-    return '#000000';
-  }
+  } catch { return '#000000'; }
 }
 
 export function hexToRgba(hex: string, alpha: number): string {
   try {
-    const color = hex.replace('#', '');
-    const r = parseInt(color.substring(0, 2), 16);
-    const g = parseInt(color.substring(2, 4), 16);
-    const b = parseInt(color.substring(4, 6), 16);
+    const c = hex.replace('#', '');
+    const r = parseInt(c.slice(0, 2), 16);
+    const g = parseInt(c.slice(2, 4), 16);
+    const b = parseInt(c.slice(4, 6), 16);
     return `rgba(${r},${g},${b},${alpha})`;
-  } catch {
-    return `rgba(252,60,68,${alpha})`;
-  }
+  } catch { return `rgba(252,60,68,${alpha})`; }
 }

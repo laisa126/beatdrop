@@ -22,7 +22,6 @@
     "react-native-track-player": "4.1.2",
     "react-native-fs": "2.20.0",
     "@react-native-community/blur": "4.4.1",
-    "react-native-image-colors": "2.2.0",
     "react-native-svg": "14.1.0",
     "react-native-svg-transformer": "1.5.3",
     "react-native-linear-gradient": "2.8.3",
@@ -60,7 +59,6 @@
     "react-native-fast-image": "8.6.3",
     "react-native-linear-gradient": "2.8.3",
     "react-native-haptic-feedback": "3.0.0",
-    "react-native-image-colors": "2.2.0",
     "react-native-svg-transformer": "1.5.3",
     "@shopify/flash-list": "1.6.3"
   }

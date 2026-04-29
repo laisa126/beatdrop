@@ -85,8 +85,25 @@ jobs:
           path: |
             ~/.gradle/caches
             ~/.gradle/wrapper/dists
-          key: gradle-${{ runner.os }}-${{ hashFiles('android/**/*.gradle*', 'android/gradle/wrapper/gradle-wrapper.properties') }}
-          restore-keys: gradle-${{ runner.os }}-
+          key: gradle-v2-${{ runner.os }}-${{ hashFiles('android/**/*.gradle*', 'android/gradle/wrapper/gradle-wrapper.properties') }}
+
+      # Verify @react-native/gradle-plugin is at top-level so settings.gradle can resolve it
+      - name: Verify RN Gradle plugin path
+        run: |
+          PLUGIN_DIR="node_modules/@react-native/gradle-plugin"
+          if [ ! -d "$PLUGIN_DIR" ]; then
+            echo "WARNING: not at top-level, searching nested..."
+            NESTED=$(find node_modules -path "*/@react-native/gradle-plugin" -maxdepth 5 -type d 2>/dev/null | head -1)
+            if [ -n "$NESTED" ]; then
+              mkdir -p node_modules/@react-native
+              cp -r "$NESTED" node_modules/@react-native/gradle-plugin
+              echo "Hoisted from: $NESTED"
+            else
+              echo "ERROR: @react-native/gradle-plugin not found anywhere" && exit 1
+            fi
+          else
+            echo "OK: $PLUGIN_DIR"
+          fi
 
       # RNGH 2.12.1 Kotlin nullable fix
       - name: Patch react-native-gesture-handler

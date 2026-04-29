@@ -41,7 +41,8 @@
     "@react-native/metro-config": "^0.73.5",
     "@react-native/typescript-config": "^0.73.1",
     "@types/react": "^18.2.6",
-    "typescript": "5.0.4"
+    "typescript": "5.0.4",
+    "@react-native/gradle-plugin": "0.73.6"
   },
   "engines": {
     "node": ">=18"

@@ -99,16 +99,7 @@ jobs:
           ls "$PLUGIN_DIR"
           # Create settings.gradle.kts so Gradle can include this as a composite build
           if [ ! -f "$PLUGIN_DIR/settings.gradle.kts" ] && [ ! -f "$PLUGIN_DIR/settings.gradle" ]; then
-            cat > "$PLUGIN_DIR/settings.gradle.kts" << 'SETTINGS'
-rootProject.name = "gradle-plugin"
-pluginManagement {
-    repositories {
-        gradlePluginPortal()
-        mavenCentral()
-        google()
-    }
-}
-SETTINGS
+            printf 'rootProject.name = "gradle-plugin"\npluginManagement {\n    repositories {\n        gradlePluginPortal()\n        mavenCentral()\n        google()\n    }\n}\n' > "$PLUGIN_DIR/settings.gradle.kts"
             echo "Created settings.gradle.kts"
           else
             echo "settings file already exists"

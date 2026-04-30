@@ -10,14 +10,18 @@ buildscript {
     repositories {
         google()
         mavenCentral()
+        // Local Maven repo bundled with react-native — contains react-native-gradle-plugin pre-built JAR
+        maven { url "$rootDir/../node_modules/react-native/android" }
+        maven { url "$rootDir/../node_modules/jsc-android/dist" }
     }
     dependencies {
         classpath("com.android.tools.build:gradle:8.1.4")
         classpath("org.jetbrains.kotlin:kotlin-gradle-plugin:$kotlinVersion")
+        // Pre-built plugin JAR — no composite build needed
+        classpath("com.facebook.react:react-native-gradle-plugin")
     }
 }
 
-// Replaces com.facebook.react.rootproject — sets up RN Maven repos for all subprojects
 allprojects {
     repositories {
         maven { url "$rootDir/../node_modules/react-native/android" }

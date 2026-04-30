@@ -85,19 +85,35 @@ jobs:
           path: |
             ~/.gradle/caches
             ~/.gradle/wrapper/dists
-          key: gradle-v3-${{ runner.os }}-${{ hashFiles('android/**/*.gradle*', 'android/gradle/wrapper/gradle-wrapper.properties') }}
+          key: gradle-v4-${{ runner.os }}-${{ hashFiles('android/**/*.gradle*', 'android/gradle/wrapper/gradle-wrapper.properties') }}
 
-      # Verify the pre-built react-native-gradle-plugin JAR is available in the local Maven repo
-      - name: Verify RN Gradle plugin JAR
+      # The @react-native/gradle-plugin npm package is missing settings.gradle.kts
+      # which Gradle needs to treat it as a composite build. Create it.
+      - name: Prepare RN Gradle plugin composite build
         run: |
-          MAVEN_DIR="node_modules/react-native/android/com/facebook/react/react-native-gradle-plugin"
-          if [ -d "$MAVEN_DIR" ]; then
-            echo "OK: found react-native-gradle-plugin in local Maven repo"
-            find "$MAVEN_DIR" -name "*.jar" | head -5
-          else
-            echo "WARNING: $MAVEN_DIR not found — listing react-native/android:"
-            ls node_modules/react-native/android/com/facebook/react/ 2>/dev/null | head -20 || echo "android dir missing"
+          PLUGIN_DIR="node_modules/@react-native/gradle-plugin"
+          if [ ! -d "$PLUGIN_DIR" ]; then
+            echo "ERROR: $PLUGIN_DIR not found" && exit 1
           fi
+          echo "Plugin contents:"
+          ls "$PLUGIN_DIR"
+          # Create settings.gradle.kts so Gradle can include this as a composite build
+          if [ ! -f "$PLUGIN_DIR/settings.gradle.kts" ] && [ ! -f "$PLUGIN_DIR/settings.gradle" ]; then
+            cat > "$PLUGIN_DIR/settings.gradle.kts" << 'SETTINGS'
+rootProject.name = "gradle-plugin"
+pluginManagement {
+    repositories {
+        gradlePluginPortal()
+        mavenCentral()
+        google()
+    }
+}
+SETTINGS
+            echo "Created settings.gradle.kts"
+          else
+            echo "settings file already exists"
+          fi
+          cat "$PLUGIN_DIR/settings.gradle.kts" 2>/dev/null || cat "$PLUGIN_DIR/settings.gradle" 2>/dev/null
 
       # RNGH 2.12.1 Kotlin nullable fix
       - name: Patch react-native-gesture-handler

@@ -87,22 +87,25 @@ jobs:
             ~/.gradle/wrapper/dists
           key: gradle-v3-${{ runner.os }}-${{ hashFiles('android/**/*.gradle*', 'android/gradle/wrapper/gradle-wrapper.properties') }}
 
-      # Verify @react-native/gradle-plugin is at top-level so settings.gradle can resolve it
-      - name: Verify RN Gradle plugin path
+      # Ensure @react-native/gradle-plugin is at top-level and has required Gradle files
+      - name: Prepare RN Gradle plugin
         run: |
           PLUGIN_DIR="node_modules/@react-native/gradle-plugin"
+          # Hoist to top-level if nested
           if [ ! -d "$PLUGIN_DIR" ]; then
-            echo "WARNING: not at top-level, searching nested..."
+            echo "Not at top-level, hoisting..."
             NESTED=$(find node_modules -path "*/@react-native/gradle-plugin" -maxdepth 5 -type d 2>/dev/null | head -1)
-            if [ -n "$NESTED" ]; then
-              mkdir -p node_modules/@react-native
-              cp -r "$NESTED" node_modules/@react-native/gradle-plugin
-              echo "Hoisted from: $NESTED"
-            else
-              echo "ERROR: @react-native/gradle-plugin not found anywhere" && exit 1
-            fi
-          else
-            echo "OK: $PLUGIN_DIR"
+            [ -z "$NESTED" ] && echo "ERROR: not found" && exit 1
+            mkdir -p node_modules/@react-native
+            cp -r "$NESTED" node_modules/@react-native/gradle-plugin
+          fi
+          echo "Plugin dir: $PLUGIN_DIR"
+          ls "$PLUGIN_DIR"
+          # The npm package is missing settings.gradle.kts needed for composite build
+          # Create it if absent so 'includeBuild' in settings.gradle works
+          if [ ! -f "$PLUGIN_DIR/settings.gradle.kts" ] && [ ! -f "$PLUGIN_DIR/settings.gradle" ]; then
+            echo "rootProject.name = \"gradle-plugin\"" > "$PLUGIN_DIR/settings.gradle.kts"
+            echo "Created missing settings.gradle.kts in gradle-plugin"
           fi
 
       # RNGH 2.12.1 Kotlin nullable fix

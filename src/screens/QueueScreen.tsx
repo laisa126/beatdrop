@@ -11,7 +11,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import LinearGradient from 'react-native-linear-gradient';
 import { useNavigation } from '@react-navigation/native';
 import { useStore, Track } from '../store/useStore';
-import { removeFromQueue, skipNext, playTrack } from '../services/PlayerService';
+import { removeFromQueue, playTrack } from '../services/PlayerService';
 import { colors, typography, radius, spacing } from '../theme/theme';
 
 export default function QueueScreen() {
@@ -19,160 +19,216 @@ export default function QueueScreen() {
   const navigation = useNavigation<any>();
   const { queue, currentTrack, palette } = useStore();
 
+  const nowPlaying = queue[0] ?? currentTrack;
+  const upNext = queue.slice(1);
+
   const handleRemove = useCallback(async (index: number) => {
-    await removeFromQueue(index);
+    await removeFromQueue(index + 1); // +1 because upNext is queue.slice(1)
   }, []);
 
   const handlePlayAt = useCallback(async (track: Track, index: number) => {
-    if (index === 0) return; // already playing
-    // Skip to track by removing everything before it
     try {
       const TrackPlayer = require('react-native-track-player').default;
-      await TrackPlayer.skip(index);
+      await TrackPlayer.skip(index + 1);
       await TrackPlayer.play();
-      // Update store
       const { setCurrentTrack, setQueue } = useStore.getState();
       setCurrentTrack(track);
-      setQueue(queue.slice(index));
+      setQueue(queue.slice(index + 1));
     } catch (e) {
-      console.warn('Skip to track failed:', e);
+      console.warn('Skip failed:', e);
     }
   }, [queue]);
 
-  const renderItem = useCallback(({ item, index }: { item: Track; index: number }) => {
-    const isPlaying = index === 0;
-
-    return (
-      <TouchableOpacity
-        style={[styles.row, isPlaying && styles.rowPlaying]}
-        onPress={() => handlePlayAt(item, index)}
-        activeOpacity={0.75}
-      >
-        {/* Index / Playing indicator */}
-        <View style={styles.indexBox}>
-          {isPlaying ? (
-            <View style={styles.playingDot}>
-              <View style={[styles.playingBar, { backgroundColor: palette.primary, height: 10 }]} />
-              <View style={[styles.playingBar, { backgroundColor: palette.primary, height: 16 }]} />
-              <View style={[styles.playingBar, { backgroundColor: palette.primary, height: 8 }]} />
-            </View>
-          ) : (
-            <Text style={styles.indexText}>{index + 1}</Text>
-          )}
-        </View>
-
-        {/* Artwork */}
-        <View style={styles.art}>
-          {item.artwork ? (
-            <Image source={{ uri: item.artwork }} style={styles.artImage} resizeMode="cover" />
-          ) : (
-            <LinearGradient colors={[colors.accent + '90', colors.purple + '90']} style={styles.artImage}>
-              <Text style={{ color: 'rgba(255,255,255,0.6)', fontSize: 16 }}>♪</Text>
-            </LinearGradient>
-          )}
-        </View>
-
-        {/* Track info */}
-        <View style={styles.meta}>
-          <Text
-            style={[styles.title, isPlaying && { color: palette.primary }]}
-            numberOfLines={1}
-          >
-            {item.title}
-          </Text>
-          <Text style={styles.artist} numberOfLines={1}>{item.artist}</Text>
-        </View>
-
-        {/* Duration */}
-        <Text style={styles.duration}>{formatTime(item.duration)}</Text>
-
-        {/* Remove button (not for currently playing) */}
-        {!isPlaying && (
-          <TouchableOpacity
-            onPress={() => handleRemove(index)}
-            hitSlop={12}
-            style={styles.removeBtn}
-          >
-            <Text style={styles.removeIcon}>✕</Text>
-          </TouchableOpacity>
+  const renderUpNext = useCallback(({ item, index }: { item: Track; index: number }) => (
+    <TouchableOpacity
+      style={styles.row}
+      onPress={() => handlePlayAt(item, index)}
+      activeOpacity={0.75}
+    >
+      {/* Artwork */}
+      <View style={styles.art}>
+        {item.artwork ? (
+          <Image source={{ uri: item.artwork }} style={styles.artImage} resizeMode="cover" />
+        ) : (
+          <LinearGradient colors={[colors.accent + '90', colors.purple + '90']} style={styles.artImage}>
+            <Text style={styles.artFallback}>♪</Text>
+          </LinearGradient>
         )}
+      </View>
+
+      {/* Track info */}
+      <View style={styles.meta}>
+        <Text style={styles.title} numberOfLines={1}>{item.title}</Text>
+        <Text style={styles.artist} numberOfLines={1}>{item.artist ?? 'Unknown Artist'}</Text>
+      </View>
+
+      {/* Right side: remove + drag handle */}
+      <TouchableOpacity onPress={() => handleRemove(index)} hitSlop={12} style={styles.removeBtn}>
+        <Text style={styles.removeIcon}>✕</Text>
       </TouchableOpacity>
-    );
-  }, [queue, palette, handlePlayAt, handleRemove]);
+      <View style={styles.dragHandle}>
+        <View style={styles.dragLine} />
+        <View style={styles.dragLine} />
+        <View style={styles.dragLine} />
+      </View>
+    </TouchableOpacity>
+  ), [queue, palette, handlePlayAt, handleRemove]);
 
   return (
     <View style={[styles.screen, { paddingTop: insets.top }]}>
-      {/* Header */}
+
+      {/* ── Header ── */}
       <View style={styles.header}>
         <TouchableOpacity onPress={() => navigation.goBack()} hitSlop={12}>
           <Text style={styles.backIcon}>‹</Text>
         </TouchableOpacity>
         <View style={styles.headerCenter}>
-          <Text style={styles.headerTitle}>Up Next</Text>
-          <Text style={styles.headerSub}>{queue.length} tracks</Text>
+          {/* Collaborator-style avatar row */}
+          <View style={styles.avatarRow}>
+            <View style={[styles.avatar, { backgroundColor: palette.primary }]}>
+              <Text style={styles.avatarText}>Y</Text>
+            </View>
+          </View>
         </View>
-        <View style={{ width: 36 }} />
+        {/* Mini action icons matching reference */}
+        <View style={styles.headerActions}>
+          <TouchableOpacity hitSlop={10} style={styles.headerAction}>
+            <Text style={styles.headerActionIcon}>⇄</Text>
+          </TouchableOpacity>
+          <TouchableOpacity hitSlop={10} style={styles.headerAction}>
+            <Text style={styles.headerActionIcon}>∞</Text>
+          </TouchableOpacity>
+        </View>
       </View>
 
-      {queue.length === 0 ? (
-        <View style={styles.empty}>
-          <Text style={styles.emptyIcon}>⏭</Text>
-          <Text style={styles.emptyTitle}>Queue is Empty</Text>
-          <Text style={styles.emptyBody}>Play something from your library to build the queue.</Text>
-        </View>
-      ) : (
-        <FlatList
-          data={queue}
-          keyExtractor={(item, i) => item.id + i}
-          renderItem={renderItem}
-          contentContainerStyle={[styles.list, { paddingBottom: insets.bottom + 120 }]}
-          showsVerticalScrollIndicator={false}
-          ListHeaderComponent={
-            <Text style={styles.nowPlayingLabel}>Now Playing</Text>
-          }
-        />
-      )}
+      <FlatList
+        data={upNext}
+        keyExtractor={(item, i) => item.id + i}
+        renderItem={renderUpNext}
+        showsVerticalScrollIndicator={false}
+        contentContainerStyle={[styles.list, { paddingBottom: insets.bottom + 120 }]}
+        ListHeaderComponent={
+          <View>
+            {/* Now Playing card */}
+            {nowPlaying && (
+              <View style={[styles.nowPlayingCard, { borderColor: palette.primary + '40' }]}>
+                <View style={styles.art}>
+                  {nowPlaying.artwork ? (
+                    <Image source={{ uri: nowPlaying.artwork }} style={styles.artImage} resizeMode="cover" />
+                  ) : (
+                    <LinearGradient colors={[palette.primary, palette.secondary]} style={styles.artImage}>
+                      <Text style={styles.artFallback}>♪</Text>
+                    </LinearGradient>
+                  )}
+                </View>
+                <View style={styles.meta}>
+                  <Text style={[styles.title, { color: palette.primary }]} numberOfLines={1}>
+                    {nowPlaying.title}
+                  </Text>
+                  <Text style={styles.artist} numberOfLines={1}>{nowPlaying.artist ?? 'Unknown Artist'}</Text>
+                </View>
+                {/* Playing animation bars */}
+                <View style={styles.playingDot}>
+                  <View style={[styles.playingBar, { backgroundColor: palette.primary, height: 10 }]} />
+                  <View style={[styles.playingBar, { backgroundColor: palette.primary, height: 18 }]} />
+                  <View style={[styles.playingBar, { backgroundColor: palette.primary, height: 12 }]} />
+                </View>
+              </View>
+            )}
+
+            {/* "Playing Next" section header — exactly like the reference */}
+            <View style={styles.sectionHeader}>
+              <View>
+                <Text style={styles.sectionTitle}>Playing Next</Text>
+                <Text style={[styles.sectionSub, { color: palette.primary }]}>
+                  From BeatDrop Library
+                </Text>
+              </View>
+              <Text style={styles.trackCount}>{upNext.length} tracks</Text>
+            </View>
+          </View>
+        }
+        ListEmptyComponent={
+          <View style={styles.empty}>
+            <Text style={styles.emptyIcon}>⏭</Text>
+            <Text style={styles.emptyTitle}>Queue is Empty</Text>
+            <Text style={styles.emptyBody}>Play something to build the queue.</Text>
+          </View>
+        }
+      />
     </View>
   );
 }
 
-function formatTime(seconds: number): string {
-  if (!seconds || isNaN(seconds)) return '';
-  const m = Math.floor(seconds / 60);
-  const s = Math.floor(seconds % 60);
-  return `${m}:${s.toString().padStart(2, '0')}`;
+function formatTime(s: number) {
+  if (!s || isNaN(s)) return '';
+  const m = Math.floor(s / 60);
+  const sec = Math.floor(s % 60);
+  return `${m}:${sec.toString().padStart(2, '0')}`;
 }
 
 const styles = StyleSheet.create({
-  screen: {
-    flex: 1,
-    backgroundColor: colors.bg0,
-  },
+  screen: { flex: 1, backgroundColor: colors.bg0 },
+
+  // ── Header ──
   header: {
     flexDirection: 'row',
     alignItems: 'center',
     paddingHorizontal: spacing.xl,
-    paddingBottom: 14,
-    gap: 8,
+    paddingBottom: 12,
   },
-  backIcon: {
-    fontSize: 32,
-    color: colors.text,
-    width: 36,
-    lineHeight: 38,
-  },
+  backIcon: { fontSize: 32, color: colors.text, width: 36, lineHeight: 38 },
   headerCenter: { flex: 1, alignItems: 'center' },
-  headerTitle: { ...typography.headline, color: colors.text },
-  headerSub: { ...typography.caption1, color: colors.textSecondary, marginTop: 2 },
-  list: { paddingHorizontal: spacing.xl },
-  nowPlayingLabel: {
-    ...typography.footnote,
-    color: colors.textTertiary,
-    fontWeight: '700',
-    textTransform: 'uppercase',
-    letterSpacing: 0.8,
-    marginBottom: 10,
+  avatarRow: { flexDirection: 'row', gap: 6 },
+  avatar: {
+    width: 30, height: 30, borderRadius: 15,
+    alignItems: 'center', justifyContent: 'center',
   },
+  avatarText: { color: '#fff', fontSize: 13, fontWeight: '700' },
+  headerActions: { flexDirection: 'row', gap: 4 },
+  headerAction: {
+    width: 32, height: 32, borderRadius: 16,
+    backgroundColor: colors.surface,
+    alignItems: 'center', justifyContent: 'center',
+  },
+  headerActionIcon: { color: colors.textSecondary, fontSize: 16 },
+
+  list: { paddingHorizontal: spacing.xl },
+
+  // ── Now Playing card ──
+  nowPlayingCard: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 12,
+    padding: 12,
+    borderRadius: radius.md,
+    backgroundColor: colors.surface,
+    borderWidth: 1,
+    marginBottom: 20,
+  },
+
+  // ── Section header ──
+  sectionHeader: {
+    flexDirection: 'row',
+    alignItems: 'flex-end',
+    justifyContent: 'space-between',
+    marginBottom: 12,
+  },
+  sectionTitle: {
+    ...typography.headline,
+    color: colors.text,
+    fontWeight: '700',
+  },
+  sectionSub: {
+    ...typography.caption1,
+    marginTop: 2,
+  },
+  trackCount: {
+    ...typography.caption1,
+    color: colors.textTertiary,
+  },
+
+  // ── Track row ──
   row: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -181,87 +237,44 @@ const styles = StyleSheet.create({
     borderBottomWidth: StyleSheet.hairlineWidth,
     borderBottomColor: colors.separator,
   },
-  rowPlaying: {
-    backgroundColor: colors.accentSoft,
-    borderRadius: radius.sm,
-    paddingHorizontal: 6,
-    borderBottomColor: 'transparent',
-    marginBottom: 8,
-  },
-  indexBox: {
-    width: 24,
-    alignItems: 'center',
-  },
-  indexText: {
-    ...typography.caption1,
-    color: colors.textTertiary,
-  },
-  playingDot: {
-    flexDirection: 'row',
-    alignItems: 'flex-end',
-    gap: 2,
-    height: 20,
-  },
-  playingBar: {
-    width: 3,
-    borderRadius: 1.5,
-  },
   art: {
-    width: 46,
-    height: 46,
+    width: 46, height: 46,
     borderRadius: radius.sm,
     overflow: 'hidden',
     flexShrink: 0,
   },
   artImage: {
-    width: '100%',
-    height: '100%',
-    alignItems: 'center',
-    justifyContent: 'center',
+    width: '100%', height: '100%',
+    alignItems: 'center', justifyContent: 'center',
   },
-  meta: { flex: 1, minWidth: 0 },
-  title: {
-    ...typography.subhead,
-    fontWeight: '600',
-    color: colors.text,
+  artFallback: { color: 'rgba(255,255,255,0.6)', fontSize: 16 },
+  meta: { flex: 1 },
+  title: { ...typography.body, color: colors.text, fontWeight: '600' },
+  artist: { ...typography.caption1, color: colors.textSecondary, marginTop: 2 },
+  removeBtn: { padding: 4 },
+  removeIcon: { color: colors.textTertiary, fontSize: 14 },
+
+  // Drag handle — 3 lines like the reference
+  dragHandle: { gap: 4, paddingLeft: 4 },
+  dragLine: {
+    width: 18, height: 2,
+    borderRadius: 1,
+    backgroundColor: colors.textTertiary,
   },
-  artist: {
-    ...typography.caption1,
-    color: colors.textSecondary,
-    marginTop: 2,
+
+  // Playing animation
+  playingDot: {
+    flexDirection: 'row',
+    alignItems: 'flex-end',
+    gap: 2,
+    height: 22,
+    paddingRight: 4,
   },
-  duration: {
-    ...typography.caption2,
-    color: colors.textTertiary,
-    width: 36,
-    textAlign: 'right',
-  },
-  removeBtn: {
-    width: 28,
-    height: 28,
-    borderRadius: 14,
-    backgroundColor: colors.bg4,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  removeIcon: {
-    color: colors.textSecondary,
-    fontSize: 11,
-    fontWeight: '700',
-  },
-  empty: {
-    flex: 1,
-    alignItems: 'center',
-    justifyContent: 'center',
-    gap: 12,
-    paddingHorizontal: 40,
-  },
-  emptyIcon: { fontSize: 48 },
-  emptyTitle: { ...typography.title3, color: colors.text },
-  emptyBody: {
-    ...typography.subhead,
-    color: colors.textTertiary,
-    textAlign: 'center',
-    lineHeight: 22,
-  },
+  playingBar: { width: 3, borderRadius: 1.5 },
+
+  // Empty state
+  empty: { flex: 1, alignItems: 'center', justifyContent: 'center', paddingTop: 80, gap: 10 },
+  emptyIcon: { fontSize: 40 },
+  emptyTitle: { ...typography.headline, color: colors.text },
+  emptyBody: { ...typography.body, color: colors.textSecondary, textAlign: 'center' },
 });

@@ -285,6 +285,9 @@ export default function NowPlayingScreen() {
           </TouchableOpacity>
         </View>
 
+        {/* ─── EMOJI REACTIONS ──────────────────────────────────── */}
+        <ReactionBar palette={palette} />
+
         {/* ─── SEEK BAR ─────────────────────────────────────────── */}
         <View style={styles.progressSection}>
           <View
@@ -749,5 +752,78 @@ const styles = StyleSheet.create({
     ...typography.body,
     color: colors.text,
     fontWeight: '500',
+  },
+});
+
+// ─── Emoji Reaction Bar ────────────────────────────────────────────────────────
+const REACTIONS = ['👍', '🔥', '🎵', '💀', '❤️', '🤩'];
+
+function ReactionBar({ palette }: { palette: any }) {
+  const [counts, setCounts] = useState<Record<string, number>>({});
+  const [tapped, setTapped] = useState<string | null>(null);
+  const scaleAnims = useRef<Record<string, Animated.Value>>(
+    Object.fromEntries(REACTIONS.map(e => [e, new Animated.Value(1)]))
+  ).current;
+
+  const handleReact = (emoji: string) => {
+    setCounts(prev => ({ ...prev, [emoji]: (prev[emoji] ?? 0) + 1 }));
+    setTapped(emoji);
+    const anim = scaleAnims[emoji];
+    Animated.sequence([
+      Animated.spring(anim, { toValue: 1.6, useNativeDriver: true, speed: 40, bounciness: 12 }),
+      Animated.spring(anim, { toValue: 1,   useNativeDriver: true, speed: 20 }),
+    ]).start(() => setTapped(null));
+  };
+
+  return (
+    <View style={rxStyles.row}>
+      {REACTIONS.map(emoji => {
+        const count = counts[emoji] ?? 0;
+        return (
+          <TouchableOpacity
+            key={emoji}
+            onPress={() => handleReact(emoji)}
+            style={[rxStyles.pill, count > 0 && { borderColor: palette.primary + '80' }]}
+            activeOpacity={0.7}
+          >
+            <Animated.Text style={[rxStyles.emojiText, { transform: [{ scale: scaleAnims[emoji] }] }]}>
+              {emoji}
+            </Animated.Text>
+            {count > 0 && (
+              <Text style={[rxStyles.countText, { color: palette.primary }]}>{count}</Text>
+            )}
+          </TouchableOpacity>
+        );
+      })}
+    </View>
+  );
+}
+
+const rxStyles = StyleSheet.create({
+  row: {
+    flexDirection: 'row',
+    justifyContent: 'center',
+    flexWrap: 'wrap',
+    gap: 8,
+    marginVertical: 12,
+    paddingHorizontal: 8,
+  },
+  pill: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 4,
+    paddingHorizontal: 10,
+    paddingVertical: 6,
+    borderRadius: 20,
+    backgroundColor: 'rgba(255,255,255,0.08)',
+    borderWidth: 1,
+    borderColor: 'rgba(255,255,255,0.1)',
+  },
+  emojiText: {
+    fontSize: 18,
+  },
+  countText: {
+    fontSize: 12,
+    fontWeight: '700',
   },
 });

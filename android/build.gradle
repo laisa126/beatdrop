@@ -17,4 +17,15 @@ buildscript {
     }
 }
 
+
+allprojects {
+    configurations.all {
+        resolutionStrategy {
+            // bcprov-jdk18on >= 1.78 contains Java 21 bytecode (class version 65)
+            // which Gradle cannot instrument when running on JDK 17.
+            force 'org.bouncycastle:bcprov-jdk18on:1.77'
+        }
+    }
+}
+
 apply plugin: "com.facebook.react.rootproject"

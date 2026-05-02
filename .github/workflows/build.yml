@@ -79,6 +79,38 @@ jobs:
           chmod +x android/gradlew
           echo "JAR: $(du -sh android/gradle/wrapper/gradle-wrapper.jar)"
 
+      - name: Install Gradle init script (force bcprov 1.77 everywhere)
+        run: |
+          mkdir -p ~/.gradle/init.d
+          cat > ~/.gradle/init.d/force-bcprov.gradle << 'INITEOF'
+          // Gradle init script: applied before every project and every buildscript
+          // Forces bcprov-jdk18on to 1.77 so JDK 17 never encounters the Java 21
+          // bytecode (class file major version 65) shipped in 1.78+.
+          allprojects {
+            buildscript {
+              configurations.all {
+                resolutionStrategy {
+                  force 'org.bouncycastle:bcprov-jdk18on:1.77'
+                }
+              }
+            }
+            configurations.all {
+              resolutionStrategy {
+                force 'org.bouncycastle:bcprov-jdk18on:1.77'
+              }
+            }
+          }
+          settingsEvaluated { settings ->
+            settings.buildscript.configurations.all {
+              resolutionStrategy {
+                force 'org.bouncycastle:bcprov-jdk18on:1.77'
+              }
+            }
+          }
+          INITEOF
+          echo "Init script installed:"
+          cat ~/.gradle/init.d/force-bcprov.gradle
+
       - name: Cache Gradle
         uses: actions/cache@v4
         with:

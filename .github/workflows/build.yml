@@ -69,15 +69,17 @@ jobs:
           echo "ANDROID_NDK_HOME=$ANDROID_HOME/ndk/26.1.10909125" >> $GITHUB_ENV
 
       # Download JAR directly from Gradle's GitHub — reliable, no temp project needed
-      - name: Install Gradle wrapper JAR
+      - name: Verify Gradle wrapper JAR
         run: |
           set -e
-          mkdir -p android/gradle/wrapper
-          curl -fsSL \
-            "https://raw.githubusercontent.com/gradle/gradle/v8.7.0/gradle/wrapper/gradle-wrapper.jar" \
-            -o android/gradle/wrapper/gradle-wrapper.jar
+          # gradle-wrapper.jar is committed to the repo; just verify and fix perms.
+          # (GitHub raw returns 403 for binary files, so curl from there never worked.)
+          JAR="android/gradle/wrapper/gradle-wrapper.jar"
+          if [ ! -f "$JAR" ]; then
+            echo "ERROR: $JAR missing — it must be committed to the repo" && exit 1
+          fi
           chmod +x android/gradlew
-          echo "JAR: $(du -sh android/gradle/wrapper/gradle-wrapper.jar)"
+          echo "JAR: $(du -sh $JAR)"
 
       - name: Install Gradle init script (force bcprov 1.77 everywhere)
         run: |

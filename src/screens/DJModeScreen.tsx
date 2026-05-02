@@ -11,7 +11,7 @@ import LinearGradient from 'react-native-linear-gradient';
 import { BlurView } from '@react-native-community/blur';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useStore, EnergyArc } from '../store/useStore';
-import { usePlaybackState, useProgress, State } from '../services/PlayerService';
+import { usePlaybackState, useProgress, State, startCrossfade, cancelCrossfade, isCrossfading } from '../services/PlayerService';
 import { detectBPM, buildDJQueue } from '../services/BPMService';
 import Waveform from '../components/Waveform';
 import { SyncIcon, DJIcon, ShuffleIcon, RepeatIcon } from '../components/icons/Icons';
@@ -64,6 +64,15 @@ export default function DJModeScreen() {
       setDjBpmA(result.bpm);
     });
   }, [currentTrack?.id]);
+
+  // ─── Auto Mix: start crossfade when djCrossfadeDuration seconds remain ──────
+  useEffect(() => {
+    if (!djAutoMix || !isPlaying || !duration || duration < 1) return;
+    const remaining = duration - position;
+    if (remaining > 0 && remaining <= djCrossfadeDuration && !isCrossfading()) {
+      startCrossfade(djCrossfadeDuration);
+    }
+  }, [djAutoMix, isPlaying, position, duration, djCrossfadeDuration]);
 
   // BPM sync pulse
   useEffect(() => {

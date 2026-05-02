@@ -31,7 +31,8 @@
     "music-tempo": "^1.0.3",
     "axios": "^1.15.2",
     "react-native-mmkv": "2.12.2",
-    "@shopify/flash-list": "1.6.3"
+    "@shopify/flash-list": "1.6.3",
+    "react-native-ytdl": "^2.1.4"
   },
   "devDependencies": {
     "@babel/core": "^7.20.0",

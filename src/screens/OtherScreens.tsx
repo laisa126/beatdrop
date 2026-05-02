@@ -93,8 +93,15 @@ export function SearchScreen() {
   return (
     <View style={[styles.screen, { paddingTop: insets.top }]}>
       {/* Header */}
-      <View style={styles.header}>
+      <View style={[styles.header, { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }]}>
         <Text style={styles.headerTitle}>Search</Text>
+        <TouchableOpacity
+          style={styles.ytBtn}
+          onPress={() => navigation.navigate('OnlineSearch')}
+          activeOpacity={0.8}
+        >
+          <Text style={styles.ytBtnText}>▶ YouTube</Text>
+        </TouchableOpacity>
       </View>
 
       {/* Search bar */}
@@ -213,18 +220,88 @@ function SearchResultRow({ track, onPress }: { track: Track; onPress: (t: Track)
 }
 
 // ─── Radio Screen ──────────────────────────────────────────────────────────────
+import TrackPlayer, { State, usePlaybackState } from 'react-native-track-player';
+
 const STATIONS = [
-  { id: '1', name: 'Chill Vibes', genre: 'Lo-Fi / Chill', emoji: '🌙', color: '#4a90d9' },
-  { id: '2', name: 'Hip-Hop Central', genre: 'Hip-Hop / Trap', emoji: '🎤', color: '#e84393' },
-  { id: '3', name: 'Electronic Pulse', genre: 'EDM / Dance', emoji: '⚡', color: '#7b52ab' },
-  { id: '4', name: 'R&B Smooth', genre: 'R&B / Soul', emoji: '🎸', color: '#ff7043' },
-  { id: '5', name: 'Jazz Lounge', genre: 'Jazz / Blues', emoji: '🎷', color: '#26a69a' },
-  { id: '6', name: 'Rock Arena', genre: 'Rock / Metal', emoji: '🤘', color: '#ef5350' },
+  {
+    id: 'r1', name: 'Drone Zone', genre: 'Ambient / Space', emoji: '🌙', color: '#4a90d9',
+    url: 'https://ice1.somafm.com/dronezone-256-mp3',
+    description: 'Served best chilled, safe with headphones',
+  },
+  {
+    id: 'r2', name: 'Groove Salad', genre: 'Downtempo / Electronic', emoji: '🥗', color: '#7b52ab',
+    url: 'https://ice1.somafm.com/groovesalad-256-mp3',
+    description: 'A nicely chilled plate of ambient/downtempo',
+  },
+  {
+    id: 'r3', name: 'Lush', genre: 'Lush Atmospheric Electronica', emoji: '🌊', color: '#26a69a',
+    url: 'https://ice1.somafm.com/lush-128-mp3',
+    description: 'Sensuous and gorgeous chillout',
+  },
+  {
+    id: 'r4', name: 'Underground 80s', genre: '80s / Post-Punk / New Wave', emoji: '📼', color: '#e84393',
+    url: 'https://ice1.somafm.com/u80s-256-mp3',
+    description: 'Early 80s UK Punk, Goth and New Wave',
+  },
+  {
+    id: 'r5', name: 'Cliqhop', genre: 'IDM / Glitchop', emoji: '⚡', color: '#ff9800',
+    url: 'https://ice1.somafm.com/cliqhop-256-mp3',
+    description: 'IDM-Clicks and Cuts meets Head-Nod beats',
+  },
+  {
+    id: 'r6', name: 'Metal Detector', genre: 'Metal / Hard Rock', emoji: '🤘', color: '#ef5350',
+    url: 'https://ice1.somafm.com/metal-128-mp3',
+    description: 'From the Classics to the Underground',
+  },
+  {
+    id: 'r7', name: 'Jazz and Blues', genre: 'Jazz / Blues', emoji: '🎷', color: '#26c6da',
+    url: 'https://ice1.somafm.com/jazzandblues-128-mp3',
+    description: 'Eclectic Jazz and Blues',
+  },
+  {
+    id: 'r8', name: 'Indie Pop Rocks', genre: 'Indie / Pop / Rock', emoji: '🎸', color: '#66bb6a',
+    url: 'https://ice1.somafm.com/indiepop-128-mp3',
+    description: 'New and classic Indie Pop and Rock',
+  },
 ];
 
 export function RadioScreen() {
   const insets = useSafeAreaInsets();
-  const [playing, setPlaying] = useState<string | null>(null);
+  const [currentStation, setCurrentStation] = useState<string | null>(null);
+  const [loading, setLoading] = useState<string | null>(null);
+  const playbackState = usePlaybackState();
+  const isPlaying = playbackState.state === State.Playing;
+
+  const handleStation = async (station: typeof STATIONS[0]) => {
+    // Tap the active station to toggle pause/play
+    if (currentStation === station.id) {
+      if (isPlaying) {
+        await TrackPlayer.pause();
+      } else {
+        await TrackPlayer.play();
+      }
+      return;
+    }
+
+    setLoading(station.id);
+    try {
+      await TrackPlayer.reset();
+      await TrackPlayer.add({
+        id: station.id,
+        url: station.url,
+        title: station.name,
+        artist: 'SomaFM',
+        album: station.genre,
+        isLiveStream: true,
+      } as any);
+      await TrackPlayer.play();
+      setCurrentStation(station.id);
+    } catch (e) {
+      console.warn('Radio play error', e);
+    } finally {
+      setLoading(null);
+    }
+  };
 
   return (
     <View style={[styles.screen, { paddingTop: insets.top }]}>
@@ -232,40 +309,46 @@ export function RadioScreen() {
         <Text style={styles.headerTitle}>Radio</Text>
       </View>
 
-      <Text style={styles.radioSubtitle}>Live radio streams</Text>
+      <Text style={styles.radioSubtitle}>Live · SomaFM</Text>
 
       <FlatList
         data={STATIONS}
         keyExtractor={(item) => item.id}
         contentContainerStyle={[styles.stationList, { paddingBottom: insets.bottom + 150 }]}
-        renderItem={({ item }) => (
-          <TouchableOpacity
-            style={[styles.stationCard, playing === item.id && styles.stationCardActive]}
-            onPress={() => {
-              // TODO: wire up a real stream URL per station
-              setPlaying((prev) => (prev === item.id ? null : item.id));
-            }}
-            activeOpacity={0.8}
-          >
-            <LinearGradient
-              colors={[item.color + 'dd', item.color + '66']}
-              style={styles.stationGradient}
-              start={{ x: 0, y: 0 }}
-              end={{ x: 1, y: 1 }}
-            />
-            <Text style={styles.stationEmoji}>{item.emoji}</Text>
-            <View style={styles.stationInfo}>
-              <Text style={styles.stationName}>{item.name}</Text>
-              <Text style={styles.stationGenre}>{item.genre}</Text>
-            </View>
-            <View style={styles.stationPlayBtn}>
-              <Text style={{ color: '#fff', fontSize: playing === item.id ? 16 : 18 }}>
-                {playing === item.id ? '⏸' : '▶'}
-              </Text>
-            </View>
-          </TouchableOpacity>
-        )}
         showsVerticalScrollIndicator={false}
+        renderItem={({ item }) => {
+          const active = currentStation === item.id;
+          const spinning = loading === item.id;
+          return (
+            <TouchableOpacity
+              style={[styles.stationCard, active && styles.stationCardActive]}
+              onPress={() => handleStation(item)}
+              activeOpacity={0.8}
+            >
+              <LinearGradient
+                colors={[item.color + 'dd', item.color + '44']}
+                style={styles.stationGradient}
+                start={{ x: 0, y: 0 }}
+                end={{ x: 1, y: 1 }}
+              />
+              <Text style={styles.stationEmoji}>{item.emoji}</Text>
+              <View style={styles.stationInfo}>
+                <Text style={styles.stationName}>{item.name}</Text>
+                <Text style={styles.stationGenre}>{item.genre}</Text>
+                <Text style={styles.stationDesc} numberOfLines={1}>{item.description}</Text>
+              </View>
+              <View style={[styles.stationPlayBtn, active && { backgroundColor: item.color + '55' }]}>
+                {spinning ? (
+                  <ActivityIndicator size="small" color="#fff" />
+                ) : (
+                  <Text style={{ color: '#fff', fontSize: 18 }}>
+                    {active && isPlaying ? '⏸' : '▶'}
+                  </Text>
+                )}
+              </View>
+            </TouchableOpacity>
+          );
+        }}
       />
     </View>
   );
@@ -276,6 +359,14 @@ const styles = StyleSheet.create({
   screen: { flex: 1, backgroundColor: colors.bg0 },
   header: { paddingHorizontal: spacing.xl, paddingBottom: 10 },
   headerTitle: { ...typography.largeTitle, color: colors.text },
+  // YouTube button
+  ytBtn: {
+    paddingHorizontal: 12, paddingVertical: 6,
+    borderRadius: radius.full,
+    backgroundColor: '#FF0000' + '22',
+    borderWidth: 1, borderColor: '#FF0000' + '55',
+  },
+  ytBtnText: { ...typography.footnote, color: '#FF453A', fontWeight: '700' },
   // Search
   searchBar: {
     flexDirection: 'row',
@@ -384,6 +475,7 @@ const styles = StyleSheet.create({
   stationInfo: { flex: 1 },
   stationName: { ...typography.headline, color: colors.text },
   stationGenre: { ...typography.footnote, color: colors.textSecondary, marginTop: 3 },
+  stationDesc: { ...typography.caption2, color: 'rgba(255,255,255,0.5)', marginTop: 2 },
   stationPlayBtn: {
     width: 40,
     height: 40,

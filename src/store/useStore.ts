@@ -39,6 +39,14 @@ export type RepeatMode = 'off' | 'one' | 'all';
 export type SortMode = 'title_asc' | 'title_desc' | 'artist_asc' | 'recent' | 'duration_asc' | 'duration_desc';
 export type EnergyArc = 'warmup' | 'peak' | 'chill';
 
+// ─── Playlists ────────────────────────────────────────────────────────────────
+export interface Playlist {
+  id: string;
+  name: string;
+  trackIds: string[];
+  createdAt: number;
+}
+
 // ─── Store Interface ──────────────────────────────────────────────────────────
 export interface PlayerState {
   // Library
@@ -128,6 +136,19 @@ export interface PlayerState {
   searchResults: Track[];
   setSearchQuery: (v: string) => void;
   setSearchResults: (v: Track[]) => void;
+
+  // Playlists
+  playlists: Playlist[];
+  createPlaylist: (name: string) => string;
+  deletePlaylist: (id: string) => void;
+  renamePlaylist: (id: string, name: string) => void;
+  addTrackToPlaylist: (playlistId: string, trackId: string) => void;
+  removeTrackFromPlaylist: (playlistId: string, trackId: string) => void;
+  getPlaylistTracks: (playlistId: string) => Track[];
+
+  // Sleep timer
+  sleepTimerEnd: number | null;   // ms timestamp when timer fires
+  setSleepTimerEnd: (v: number | null) => void;
 }
 
 // ─── Persisted initial values ─────────────────────────────────────────────────
@@ -137,6 +158,7 @@ const initShuffle = hydrate<boolean>('shuffle', false);
 const initVolume = hydrate<number>('volume', 1);
 const initHistory = hydrate<string[]>('play_history', []);
 const initSortMode = hydrate<SortMode>('sort_mode', 'title_asc');
+const initPlaylists = hydrate<Playlist[]>('playlists', []);
 
 // ─── Store ────────────────────────────────────────────────────────────────────
 export const useStore = create<PlayerState>((set, get) => ({
@@ -260,6 +282,63 @@ export const useStore = create<PlayerState>((set, get) => ({
   searchResults: [],
   setSearchQuery: (v) => set({ searchQuery: v }),
   setSearchResults: (v) => set({ searchResults: v }),
+
+  // ─── Playlists ─────────────────────────────────────────────────────────────
+  playlists: initPlaylists,
+
+  createPlaylist: (name) => {
+    const id = `pl_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`;
+    set((s) => {
+      const updated = [...s.playlists, { id, name, trackIds: [], createdAt: Date.now() }];
+      persist('playlists', updated);
+      return { playlists: updated };
+    });
+    return id;
+  },
+
+  deletePlaylist: (id) => set((s) => {
+    const updated = s.playlists.filter((p) => p.id !== id);
+    persist('playlists', updated);
+    return { playlists: updated };
+  }),
+
+  renamePlaylist: (id, name) => set((s) => {
+    const updated = s.playlists.map((p) => p.id === id ? { ...p, name } : p);
+    persist('playlists', updated);
+    return { playlists: updated };
+  }),
+
+  addTrackToPlaylist: (playlistId, trackId) => set((s) => {
+    const updated = s.playlists.map((p) =>
+      p.id === playlistId && !p.trackIds.includes(trackId)
+        ? { ...p, trackIds: [...p.trackIds, trackId] }
+        : p
+    );
+    persist('playlists', updated);
+    return { playlists: updated };
+  }),
+
+  removeTrackFromPlaylist: (playlistId, trackId) => set((s) => {
+    const updated = s.playlists.map((p) =>
+      p.id === playlistId
+        ? { ...p, trackIds: p.trackIds.filter((tid) => tid !== trackId) }
+        : p
+    );
+    persist('playlists', updated);
+    return { playlists: updated };
+  }),
+
+  getPlaylistTracks: (playlistId) => {
+    const { playlists, tracks } = get();
+    const playlist = playlists.find((p) => p.id === playlistId);
+    if (!playlist) return [];
+    const trackMap = new Map(tracks.map((t) => [t.id, t]));
+    return playlist.trackIds.map((id) => trackMap.get(id)).filter(Boolean) as Track[];
+  },
+
+  // ─── Sleep timer ───────────────────────────────────────────────────────────
+  sleepTimerEnd: null,
+  setSleepTimerEnd: (v) => set({ sleepTimerEnd: v }),
 }));
 
 // ─── Selector helpers ─────────────────────────────────────────────────────────

@@ -5,6 +5,11 @@ export const colors = {
   text: '#FFFFFF', textSecondary: 'rgba(255,255,255,0.60)', textTertiary: 'rgba(255,255,255,0.35)',
   border: 'rgba(255,255,255,0.08)', separator: 'rgba(255,255,255,0.07)',
   liquidGlass: 'rgba(255,255,255,0.06)', liquidGlassBorder: 'rgba(255,255,255,0.12)', liquidGlassHighlight: 'rgba(255,255,255,0.14)',
+  // Semantic colours used across DJ Mode, Settings, etc.
+  green: '#30D158', greenSoft: 'rgba(48,209,88,0.12)',
+  blue: '#0A84FF',  blueSoft:  'rgba(10,132,255,0.12)',
+  orange: '#FF9F0A', orangeSoft: 'rgba(255,159,10,0.12)',
+  red: '#FF453A',   redSoft:   'rgba(255,69,58,0.12)',
 };
 export const radius = { xs: 4, sm: 8, md: 12, lg: 16, xl: 22, xxl: 28, full: 999 };
 export const spacing = { xs: 4, sm: 8, md: 12, lg: 16, xl: 20, xxl: 28 };
@@ -22,6 +27,6 @@ export const typography = {
   caption2:   { fontSize: 11, fontWeight: '400' as const, letterSpacing: 0.07 },
   micro:      { fontSize: 10, fontWeight: '400' as const, letterSpacing: 0.1 },
 };
-export interface DynamicPalette { primary: string; secondary: string; background: string; text: string; }
+export interface DynamicPalette { primary: string; secondary: string; background: string; text: string; textSecondary?: string; }
 export const defaultPalette: DynamicPalette = { primary: colors.accent, secondary: colors.purple, background: colors.bg0, text: colors.text };
 export const dimensions = { miniPlayerHeight: 68, tabBarHeight: 54 };

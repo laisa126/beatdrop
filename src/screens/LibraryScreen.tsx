@@ -15,14 +15,14 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import LinearGradient from 'react-native-linear-gradient';
 import { useNavigation } from '@react-navigation/native';
 import {
-  useStore, Track, SortMode,
+  useStore, Track, SortMode, Playlist,
   getSortedTracks, groupByAlbum, groupByArtist,
 } from '../store/useStore';
 import { scanDeviceLibrary, requestMediaPermission, findLocalLrc } from '../services/MediaLibraryService';
 import { playTrack } from '../services/PlayerService';
 import { colors, typography, radius, spacing } from '../theme/theme';
 
-type TabType = 'songs' | 'albums' | 'artists';
+type TabType = 'songs' | 'albums' | 'artists' | 'playlists';
 
 const SORT_OPTIONS: { label: string; value: SortMode }[] = [
   { label: 'Title A–Z', value: 'title_asc' },
@@ -43,6 +43,8 @@ export default function LibraryScreen() {
     setCurrentTrack, setQueue,
     sortMode, setSortMode,
     getRecentTracks,
+    playlists, createPlaylist, deletePlaylist, renamePlaylist,
+    getPlaylistTracks,
   } = useStore();
 
   const [refreshing, setRefreshing] = useState(false);
@@ -103,18 +105,27 @@ export default function LibraryScreen() {
       {/* Header */}
       <View style={styles.header}>
         <Text style={styles.headerTitle}>Library</Text>
-        <TouchableOpacity
-          style={styles.sortBtn}
-          onPress={() => setShowSortMenu(true)}
-          hitSlop={8}
-        >
-          <Text style={styles.sortBtnText}>⇅ {currentSortLabel}</Text>
-        </TouchableOpacity>
+        <View style={{ flexDirection: 'row', gap: 8, alignItems: 'center' }}>
+          <TouchableOpacity
+            style={styles.sortBtn}
+            onPress={() => setShowSortMenu(true)}
+            hitSlop={8}
+          >
+            <Text style={styles.sortBtnText}>⇅ {currentSortLabel}</Text>
+          </TouchableOpacity>
+          <TouchableOpacity
+            style={styles.sortBtn}
+            onPress={() => navigation.navigate('Settings')}
+            hitSlop={8}
+          >
+            <Text style={styles.sortBtnText}>⚙</Text>
+          </TouchableOpacity>
+        </View>
       </View>
 
       {/* Segment tabs */}
       <View style={styles.segmentContainer}>
-        {(['songs', 'albums', 'artists'] as TabType[]).map((tab) => (
+        {(['songs', 'albums', 'artists', 'playlists'] as TabType[]).map((tab) => (
           <TouchableOpacity
             key={tab}
             style={[styles.segment, activeTab === tab && styles.segmentActive]}
@@ -148,6 +159,39 @@ export default function LibraryScreen() {
           insets={insets}
           refreshing={refreshing}
           onRefresh={onRefresh}
+        />
+      ) : activeTab === 'playlists' ? (
+        <PlaylistsTab
+          playlists={playlists}
+          onPlaylistPress={(pl) => {
+            const plTracks = getPlaylistTracks(pl.id);
+            if (plTracks.length > 0) handleTrackPress(plTracks[0], plTracks);
+          }}
+          onCreatePlaylist={() => {
+            // Prompt name via Alert
+            const { Alert } = require('react-native');
+            Alert.prompt(
+              'New Playlist',
+              'Enter a name for your playlist',
+              (name: string) => { if (name?.trim()) createPlaylist(name.trim()); },
+              'plain-text',
+              '',
+            );
+          }}
+          onDeletePlaylist={deletePlaylist}
+          onRenamePlaylist={(id: string) => {
+            const { Alert } = require('react-native');
+            const current = playlists.find((p) => p.id === id)?.name ?? '';
+            Alert.prompt(
+              'Rename Playlist',
+              '',
+              (name: string) => { if (name?.trim()) renamePlaylist(id, name.trim()); },
+              'plain-text',
+              current,
+            );
+          }}
+          getPlaylistTracks={getPlaylistTracks}
+          insets={insets}
         />
       ) : (
         <ArtistsTab
@@ -395,6 +439,28 @@ function TrackRow({ track, index, onPress, onQueueNav }: {
                   setMenuOpen(false);
                 },
               },
+              {
+                label: '+ Add to Playlist',
+                onPress: () => {
+                  const { Alert } = require('react-native');
+                  const s = require('../store/useStore').useStore.getState();
+                  const pls = s.playlists as Playlist[];
+                  const addFn = s.addTrackToPlaylist as (pid: string, tid: string) => void;
+                  const createFn = s.createPlaylist as (name: string) => string;
+                  if (pls.length === 0) {
+                    Alert.prompt('New Playlist', 'Enter a name', (name: string) => {
+                      if (name?.trim()) { const id = createFn(name.trim()); addFn(id, track.id); }
+                    }, 'plain-text', '');
+                  } else {
+                    Alert.alert('Add to Playlist', 'Choose a playlist', [
+                      ...pls.map((p) => ({ text: p.name, onPress: () => addFn(p.id, track.id) })),
+                      { text: '+ New Playlist', onPress: () => Alert.prompt('New Playlist', '', (name: string) => { if (name?.trim()) { const id = createFn(name.trim()); addFn(id, track.id); } }, 'plain-text', '') },
+                      { text: 'Cancel', style: 'cancel' as const },
+                    ]);
+                  }
+                  setMenuOpen(false);
+                },
+              },
             ].map((opt, i) => (
               <TouchableOpacity key={i} style={styles.miniMenuItem} onPress={opt.onPress}>
                 <Text style={styles.miniMenuText}>{opt.label}</Text>
@@ -404,6 +470,63 @@ function TrackRow({ track, index, onPress, onQueueNav }: {
         </Pressable>
       </Modal>
     </>
+  );
+}
+
+// ─── Playlists tab ─────────────────────────────────────────────────────────────
+function PlaylistsTab({ playlists, onPlaylistPress, onCreatePlaylist, onDeletePlaylist, onRenamePlaylist, getPlaylistTracks, insets }: {
+  playlists: Playlist[];
+  onPlaylistPress: (pl: Playlist) => void;
+  onCreatePlaylist: () => void;
+  onDeletePlaylist: (id: string) => void;
+  onRenamePlaylist: (id: string) => void;
+  getPlaylistTracks: (id: string) => Track[];
+  insets: any;
+}) {
+  return (
+    <FlatList
+      data={playlists}
+      keyExtractor={(item) => item.id}
+      contentContainerStyle={[styles.listContent, { paddingBottom: insets.bottom + 150 }]}
+      ListHeaderComponent={
+        <TouchableOpacity style={styles.createPlaylistBtn} onPress={onCreatePlaylist} activeOpacity={0.8}>
+          <Text style={styles.createPlaylistIcon}>+</Text>
+          <Text style={styles.createPlaylistText}>New Playlist</Text>
+        </TouchableOpacity>
+      }
+      ListEmptyComponent={
+        <View style={{ alignItems: 'center', paddingTop: 40 }}>
+          <Text style={{ fontSize: 36 }}>🎵</Text>
+          <Text style={[styles.emptyTitle, { marginTop: 12 }]}>No Playlists</Text>
+          <Text style={styles.emptyBody}>Tap + New Playlist to get started</Text>
+        </View>
+      }
+      renderItem={({ item }) => {
+        const tracks = getPlaylistTracks(item.id);
+        const artwork = tracks.find((t) => t.artwork)?.artwork;
+        return (
+          <TouchableOpacity style={styles.playlistRow} onPress={() => onPlaylistPress(item)} onLongPress={() => {
+            const { Alert } = require('react-native');
+            Alert.alert(item.name, undefined, [
+              { text: 'Rename', onPress: () => onRenamePlaylist(item.id) },
+              { text: 'Delete', style: 'destructive', onPress: () => onDeletePlaylist(item.id) },
+              { text: 'Cancel', style: 'cancel' },
+            ]);
+          }} activeOpacity={0.8}>
+            {artwork
+              ? <Image source={{ uri: artwork }} style={styles.playlistArt} />
+              : <LinearGradient colors={[colors.accent + '80', colors.purple + '80']} style={styles.playlistArt}><Text style={{ color: '#fff', fontSize: 22 }}>♪</Text></LinearGradient>
+            }
+            <View style={styles.playlistMeta}>
+              <Text style={styles.playlistName} numberOfLines={1}>{item.name}</Text>
+              <Text style={styles.playlistCount}>{tracks.length} song{tracks.length !== 1 ? 's' : ''}</Text>
+            </View>
+            <Text style={styles.ellipsisIcon}>›</Text>
+          </TouchableOpacity>
+        );
+      }}
+      showsVerticalScrollIndicator={false}
+    />
   );
 }
 
@@ -602,4 +725,21 @@ const styles = StyleSheet.create({
   // Empty
   emptyTitle: { ...typography.title3, color: colors.text, marginTop: 16 },
   emptyBody: { ...typography.subhead, color: colors.textTertiary, textAlign: 'center', lineHeight: 22 },
+  // Playlists
+  createPlaylistBtn: {
+    flexDirection: 'row', alignItems: 'center', gap: 12,
+    paddingVertical: 14, marginBottom: 8,
+    borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: colors.separator,
+  },
+  createPlaylistIcon: { width: 50, height: 50, borderRadius: radius.sm, backgroundColor: colors.bg3, textAlign: 'center', lineHeight: 50, fontSize: 24, color: colors.accent, overflow: 'hidden' },
+  createPlaylistText: { ...typography.subhead, color: colors.accent, fontWeight: '600' },
+  playlistRow: {
+    flexDirection: 'row', alignItems: 'center', gap: 12,
+    paddingVertical: 9,
+    borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: colors.separator,
+  },
+  playlistArt: { width: 52, height: 52, borderRadius: radius.sm, alignItems: 'center', justifyContent: 'center' },
+  playlistMeta: { flex: 1 },
+  playlistName: { ...typography.subhead, fontWeight: '600', color: colors.text },
+  playlistCount: { ...typography.caption1, color: colors.textSecondary, marginTop: 2 },
 });

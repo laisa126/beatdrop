@@ -284,3 +284,77 @@ export async function playbackService() {
     }
   });
 }
+
+// ─── Crossfade ─────────────────────────────────────────────────────────────────
+// Single-player crossfade: fade out → skip to next → fade in.
+// durationSecs is spread equally across fade-out and fade-in halves.
+let _crossfadeActive = false;
+
+export function isCrossfading(): boolean {
+  return _crossfadeActive;
+}
+
+export async function startCrossfade(durationSecs: number): Promise<void> {
+  if (_crossfadeActive) return;
+  _crossfadeActive = true;
+
+  const STEPS = 30;
+  const halfMs = (durationSecs * 500) / STEPS;   // half duration per half
+  const baseVol = useStore.getState().volume;
+
+  const sleep = (ms: number) => new Promise<void>((r) => setTimeout(r, ms));
+
+  try {
+    // Fade out
+    for (let i = STEPS; i >= 0; i--) {
+      if (!_crossfadeActive) break;
+      await TrackPlayer.setVolume((i / STEPS) * baseVol);
+      await sleep(halfMs);
+    }
+
+    try { await TrackPlayer.skipToNext(); } catch { /* end of queue — stop */ await TrackPlayer.stop(); }
+
+    // Fade in
+    for (let i = 0; i <= STEPS; i++) {
+      if (!_crossfadeActive) break;
+      await TrackPlayer.setVolume((i / STEPS) * baseVol);
+      await sleep(halfMs);
+    }
+
+    // Restore exact volume in case of float drift
+    await TrackPlayer.setVolume(baseVol);
+  } finally {
+    _crossfadeActive = false;
+  }
+}
+
+export function cancelCrossfade(): void {
+  _crossfadeActive = false;
+}
+
+// ─── Sleep timer ───────────────────────────────────────────────────────────────
+let _sleepTimerHandle: ReturnType<typeof setTimeout> | null = null;
+
+export function setSleepTimer(minutes: number | null): void {
+  // Clear any existing timer
+  if (_sleepTimerHandle !== null) {
+    clearTimeout(_sleepTimerHandle);
+    _sleepTimerHandle = null;
+  }
+  useStore.getState().setSleepTimerEnd(null);
+
+  if (!minutes) return;
+
+  const endsAt = Date.now() + minutes * 60 * 1000;
+  useStore.getState().setSleepTimerEnd(endsAt);
+
+  _sleepTimerHandle = setTimeout(async () => {
+    _sleepTimerHandle = null;
+    useStore.getState().setSleepTimerEnd(null);
+    await TrackPlayer.pause();
+  }, minutes * 60 * 1000);
+}
+
+export function clearSleepTimer(): void {
+  setSleepTimer(null);
+}

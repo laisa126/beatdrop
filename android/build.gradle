@@ -10,6 +10,7 @@ buildscript {
     repositories {
         google()
         mavenCentral()
+        gradlePluginPortal()
     }
     dependencies {
         classpath("com.android.tools.build:gradle:8.1.1")
@@ -17,12 +18,22 @@ buildscript {
     }
 }
 
-
 allprojects {
+    repositories {
+        google()
+        mavenCentral()
+        // React Native is published to npm, not Maven Central
+        maven { url "$rootDir/../node_modules/react-native/android" }
+        // react-native-track-player needs kotlinaudio from jitpack
+        maven { url "https://www.jitpack.io" }
+        // Sonatype snapshots (nightlies)
+        maven { url "https://oss.sonatype.org/content/repositories/snapshots/" }
+    }
+
     configurations.all {
         resolutionStrategy {
-            // bcprov-jdk18on >= 1.78 contains Java 21 bytecode (class version 65)
-            // which Gradle cannot instrument when running on JDK 17.
+            // bcprov-jdk18on >= 1.78 contains Java 21 bytecode (class file major version 65)
+            // which Gradle/JDK 17 cannot instrument. Pin to the last safe version.
             force 'org.bouncycastle:bcprov-jdk18on:1.77'
         }
     }

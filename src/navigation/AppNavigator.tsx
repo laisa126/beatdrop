@@ -13,6 +13,7 @@ import DJModeScreen from '../screens/DJModeScreen';
 import { SearchScreen, RadioScreen } from '../screens/OtherScreens';
 import OnlineSearchScreen from '../screens/OnlineSearchScreen';
 import SettingsScreen from '../screens/SettingsScreen';
+import PlaylistDetailScreen from '../screens/PlaylistDetailScreen';
 import MiniPlayer from '../components/MiniPlayer';
 
 import {
@@ -160,7 +161,8 @@ export default function AppNavigator() {
         <Stack.Screen name="NowPlaying"   component={NowPlayingScreen}   options={{ gestureEnabled: true, gestureDirection: 'vertical' }} />
         <Stack.Screen name="Queue"        component={QueueScreen}        options={{ gestureEnabled: true, gestureDirection: 'vertical' }} />
         <Stack.Screen name="OnlineSearch" component={OnlineSearchScreen} options={{ gestureEnabled: true, gestureDirection: 'vertical' }} />
-        <Stack.Screen name="Settings"     component={SettingsScreen}     options={{ gestureEnabled: true, gestureDirection: 'vertical' }} />
+        <Stack.Screen name="Settings"        component={SettingsScreen}        options={{ gestureEnabled: true, gestureDirection: 'vertical' }} />
+        <Stack.Screen name="PlaylistDetail"  component={PlaylistDetailScreen}  options={{ gestureEnabled: true, gestureDirection: 'vertical' }} />
       </Stack.Navigator>
     </NavigationContainer>
   );

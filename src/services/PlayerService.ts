@@ -206,6 +206,28 @@ export async function removeFromQueue(index: number): Promise<void> {
   setQueue(newQ);
 }
 
+// ─── Reorder queue: moves a track from fromIdx → toIdx (upNext-relative, 0-based) ─
+export async function reorderQueue(fromIdx: number, toIdx: number): Promise<void> {
+  if (fromIdx === toIdx) return;
+  const { queue, setQueue } = useStore.getState();
+  // queue[0] is current track; upNext is queue.slice(1)
+  // so upNext index → queue index = idx + 1
+  const qFrom = fromIdx + 1;
+  const qTo   = toIdx   + 1;
+  const track  = queue[qFrom];
+  if (!track) return;
+  try {
+    await TrackPlayer.remove(qFrom);
+    await TrackPlayer.add(toTPTrack(track), qTo);
+  } catch (e) {
+    console.warn('reorderQueue TP error', e);
+  }
+  const newQ = [...queue];
+  newQ.splice(qFrom, 1);
+  newQ.splice(qTo,   0, track);
+  setQueue(newQ);
+}
+
 // ─── Player event sync hook (mount in App.tsx) ────────────────────────────────
 export function usePlayerEventSync() {
   const setCurrentTrack = useStore((s) => s.setCurrentTrack);

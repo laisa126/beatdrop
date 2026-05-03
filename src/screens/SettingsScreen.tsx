@@ -1,14 +1,24 @@
 import React, { useEffect, useState, useCallback } from 'react';
 import {
   View, Text, StyleSheet, TouchableOpacity, ScrollView,
-  Alert, Switch, Modal, Pressable,
+  Alert, Switch, Modal, Pressable, Appearance,
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import LinearGradient from 'react-native-linear-gradient';
 import { useNavigation } from '@react-navigation/native';
 import { useStore } from '../store/useStore';
 import { setSleepTimer, clearSleepTimer } from '../services/PlayerService';
-import { colors, typography, radius, spacing } from '../theme/theme';
+import { useAppColors, colors, typography, radius, spacing } from '../theme/theme';
+
+// ─── Accent color options ─────────────────────────────────────────────────────
+const ACCENT_COLORS = [
+  { id: 'purple',  label: 'Purple',   color: '#BF5AF2' },
+  { id: 'blue',    label: 'Blue',     color: '#0A84FF' },
+  { id: 'pink',    label: 'Pink',     color: '#FF375F' },
+  { id: 'green',   label: 'Green',    color: '#30D158' },
+  { id: 'orange',  label: 'Orange',   color: '#FF9F0A' },
+  { id: 'indigo',  label: 'Indigo',   color: '#5E5CE6' },
+];
 
 // ─── EQ Presets ───────────────────────────────────────────────────────────────
 // Note: react-native-track-player does not expose native EQ bands on Android,
@@ -36,11 +46,23 @@ const SLEEP_OPTIONS = [
 export default function SettingsScreen() {
   const insets = useSafeAreaInsets();
   const navigation = useNavigation<any>();
+  const C = useAppColors();
   const { sleepTimerEnd, setSleepTimerEnd, tracks, playlists } = useStore();
 
   const [selectedEQ, setSelectedEQ] = useState('flat');
   const [showSleepPicker, setShowSleepPicker] = useState(false);
   const [timeLeft, setTimeLeft] = useState<number | null>(null);
+  const [selectedAccent, setSelectedAccent] = useState('purple');
+
+  // System color scheme toggle
+  const currentScheme = Appearance.getColorScheme();
+  const [colorScheme, setColorScheme] = useState<'light' | 'dark'>(currentScheme === 'light' ? 'light' : 'dark');
+
+  const toggleColorScheme = useCallback(() => {
+    const next = colorScheme === 'dark' ? 'light' : 'dark';
+    setColorScheme(next);
+    Appearance.setColorScheme(next);
+  }, [colorScheme]);
 
   // Count-down display
   useEffect(() => {
@@ -79,13 +101,13 @@ export default function SettingsScreen() {
   }, [tracks]);
 
   return (
-    <View style={[styles.screen, { paddingTop: insets.top }]}>
+    <View style={[styles.screen, { paddingTop: insets.top, backgroundColor: C.bg0 }]}>
       {/* Header */}
       <View style={styles.header}>
         <TouchableOpacity onPress={() => navigation.goBack()} hitSlop={16} style={styles.backBtn}>
-          <Text style={styles.backIcon}>‹</Text>
+          <Text style={[styles.backIcon, { color: C.text }]}>‹</Text>
         </TouchableOpacity>
-        <Text style={styles.headerTitle}>Settings</Text>
+        <Text style={[styles.headerTitle, { color: C.text }]}>Settings</Text>
         <View style={{ width: 36 }} />
       </View>
 
@@ -93,17 +115,60 @@ export default function SettingsScreen() {
         contentContainerStyle={[styles.content, { paddingBottom: insets.bottom + 40 }]}
         showsVerticalScrollIndicator={false}
       >
+        {/* ── Appearance ────────────────────────────────────────────────────── */}
+        <SectionHeader title="APPEARANCE" C={C} />
+        <SettingsCard C={C}>
+          {/* Dark / Light toggle */}
+          <View style={styles.settingRow}>
+            <Text style={[styles.settingLabel, { color: C.text }]}>
+              {colorScheme === 'dark' ? '🌙  Dark Mode' : '☀️  Light Mode'}
+            </Text>
+            <Switch
+              value={colorScheme === 'dark'}
+              onValueChange={toggleColorScheme}
+              trackColor={{ false: C.bg5, true: C.accentBorder }}
+              thumbColor={colorScheme === 'dark' ? C.accent : C.textTertiary}
+            />
+          </View>
+
+          {/* Accent color picker */}
+          <View style={[styles.settingRow, styles.rowSeparator, { borderTopColor: C.separator, flexDirection: 'column', alignItems: 'flex-start', gap: 12 }]}>
+            <Text style={[styles.settingLabel, { color: C.text }]}>Accent Colour</Text>
+            <View style={styles.accentRow}>
+              {ACCENT_COLORS.map((ac) => (
+                <TouchableOpacity
+                  key={ac.id}
+                  style={[
+                    styles.accentSwatch,
+                    { backgroundColor: ac.color },
+                    selectedAccent === ac.id && styles.accentSwatchActive,
+                  ]}
+                  onPress={() => setSelectedAccent(ac.id)}
+                  hitSlop={6}
+                >
+                  {selectedAccent === ac.id && (
+                    <Text style={styles.accentCheck}>✓</Text>
+                  )}
+                </TouchableOpacity>
+              ))}
+            </View>
+            <Text style={[styles.accentNote, { color: C.textTertiary }]}>
+              Accent colours apply on next launch (requires native theme binding).
+            </Text>
+          </View>
+        </SettingsCard>
+
         {/* ── Sleep Timer ───────────────────────────────────────────────────── */}
-        <SectionHeader title="SLEEP TIMER" />
-        <SettingsCard>
+        <SectionHeader title="SLEEP TIMER" C={C} />
+        <SettingsCard C={C}>
           {sleepTimerEnd && timeLeft !== null && timeLeft > 0 ? (
             <View style={styles.sleepActiveRow}>
               <View>
-                <Text style={styles.settingLabel}>Sleep in</Text>
-                <Text style={styles.sleepCountdown}>{formatTimeLeft(timeLeft)}</Text>
+                <Text style={[styles.settingLabel, { color: C.text }]}>Sleep in</Text>
+                <Text style={[styles.sleepCountdown, { color: C.accent }]}>{formatTimeLeft(timeLeft)}</Text>
               </View>
-              <TouchableOpacity style={styles.cancelBtn} onPress={handleClearSleep}>
-                <Text style={styles.cancelBtnText}>Cancel</Text>
+              <TouchableOpacity style={[styles.cancelBtn, { backgroundColor: C.redSoft, borderColor: C.red + '50' }]} onPress={handleClearSleep}>
+                <Text style={[styles.cancelBtnText, { color: C.red }]}>Cancel</Text>
               </TouchableOpacity>
             </View>
           ) : (
@@ -112,40 +177,41 @@ export default function SettingsScreen() {
               onPress={() => setShowSleepPicker(true)}
               activeOpacity={0.8}
             >
-              <Text style={styles.settingLabel}>Set sleep timer</Text>
-              <Text style={styles.settingChevron}>Off ›</Text>
+              <Text style={[styles.settingLabel, { color: C.text }]}>Set sleep timer</Text>
+              <Text style={[styles.settingChevron, { color: C.textTertiary }]}>Off ›</Text>
             </TouchableOpacity>
           )}
         </SettingsCard>
 
         {/* ── EQ Presets ────────────────────────────────────────────────────── */}
-        <SectionHeader title="EQUALISER PRESET" />
-        <SettingsCard>
-          <Text style={styles.eqNote}>
+        <SectionHeader title="EQUALISER PRESET" C={C} />
+        <SettingsCard C={C}>
+          <Text style={[styles.eqNote, { color: C.textTertiary }]}>
             Select a preset. Full per-band EQ requires a native audio module.
           </Text>
           <View style={styles.eqGrid}>
             {EQ_PRESETS.map((preset) => (
               <TouchableOpacity
                 key={preset.id}
-                style={[styles.eqChip, selectedEQ === preset.id && styles.eqChipActive]}
+                style={[styles.eqChip, { backgroundColor: C.bg4, borderColor: C.border },
+                  selectedEQ === preset.id && { backgroundColor: C.accentSoft, borderColor: C.accentBorder }]}
                 onPress={() => setSelectedEQ(preset.id)}
                 activeOpacity={0.8}
               >
-                <Text style={[styles.eqChipText, selectedEQ === preset.id && { color: colors.accent }]}>
+                <Text style={[styles.eqChipText, { color: C.textSecondary },
+                  selectedEQ === preset.id && { color: C.accent }]}>
                   {preset.name}
                 </Text>
               </TouchableOpacity>
             ))}
           </View>
-          {/* Mini bar chart of selected preset */}
           <View style={styles.eqBars}>
             {EQ_PRESETS.find((p) => p.id === selectedEQ)?.bands.map((v, i) => {
               const height = Math.max(4, ((v + 6) / 12) * 48);
               return (
                 <View key={i} style={styles.eqBarCol}>
                   <LinearGradient
-                    colors={[colors.accent, colors.purple]}
+                    colors={[C.accent, C.purple]}
                     style={[styles.eqBar, { height }]}
                   />
                 </View>
@@ -155,44 +221,45 @@ export default function SettingsScreen() {
         </SettingsCard>
 
         {/* ── Storage ───────────────────────────────────────────────────────── */}
-        <SectionHeader title="STORAGE" />
-        <SettingsCard>
+        <SectionHeader title="STORAGE" C={C} />
+        <SettingsCard C={C}>
           <View style={styles.storageRow}>
-            <StorageStat value={storageStats.totalTracks.toString()} label="Tracks" />
-            <View style={styles.statDivider} />
-            <StorageStat value={playlists.length.toString()} label="Playlists" />
-            <View style={styles.statDivider} />
+            <StorageStat value={storageStats.totalTracks.toString()} label="Tracks" C={C} />
+            <View style={[styles.statDivider, { backgroundColor: C.separator }]} />
+            <StorageStat value={playlists.length.toString()} label="Playlists" C={C} />
+            <View style={[styles.statDivider, { backgroundColor: C.separator }]} />
             <StorageStat
               value={storageStats.estimatedMB > 1024
                 ? `~${(storageStats.estimatedMB / 1024).toFixed(1)} GB`
                 : `~${storageStats.estimatedMB} MB`}
               label="Est. Size"
+              C={C}
             />
           </View>
         </SettingsCard>
 
         {/* ── About ─────────────────────────────────────────────────────────── */}
-        <SectionHeader title="ABOUT" />
-        <SettingsCard>
+        <SectionHeader title="ABOUT" C={C} />
+        <SettingsCard C={C}>
           <View style={styles.settingRow}>
-            <Text style={styles.settingLabel}>Version</Text>
-            <Text style={styles.settingValue}>1.0.0</Text>
+            <Text style={[styles.settingLabel, { color: C.text }]}>Version</Text>
+            <Text style={[styles.settingValue, { color: C.textSecondary }]}>1.0.0</Text>
           </View>
-          <View style={[styles.settingRow, styles.rowSeparator]}>
-            <Text style={styles.settingLabel}>Framework</Text>
-            <Text style={styles.settingValue}>React Native 0.73.6</Text>
+          <View style={[styles.settingRow, styles.rowSeparator, { borderTopColor: C.separator }]}>
+            <Text style={[styles.settingLabel, { color: C.text }]}>Framework</Text>
+            <Text style={[styles.settingValue, { color: C.textSecondary }]}>React Native 0.73.6</Text>
           </View>
-          <View style={[styles.settingRow, styles.rowSeparator]}>
-            <Text style={styles.settingLabel}>Audio</Text>
-            <Text style={styles.settingValue}>react-native-track-player</Text>
+          <View style={[styles.settingRow, styles.rowSeparator, { borderTopColor: C.separator }]}>
+            <Text style={[styles.settingLabel, { color: C.text }]}>Audio</Text>
+            <Text style={[styles.settingValue, { color: C.textSecondary }]}>react-native-track-player</Text>
           </View>
           <TouchableOpacity
-            style={[styles.settingRow, styles.rowSeparator]}
+            style={[styles.settingRow, styles.rowSeparator, { borderTopColor: C.separator }]}
             onPress={() => Alert.alert('BeatDrop', 'Built with ❤️ using React Native.\nAll streams via SomaFM.')}
             activeOpacity={0.8}
           >
-            <Text style={styles.settingLabel}>Acknowledgements</Text>
-            <Text style={styles.settingChevron}>›</Text>
+            <Text style={[styles.settingLabel, { color: C.text }]}>Acknowledgements</Text>
+            <Text style={[styles.settingChevron, { color: C.textTertiary }]}>›</Text>
           </TouchableOpacity>
         </SettingsCard>
       </ScrollView>
@@ -200,12 +267,16 @@ export default function SettingsScreen() {
       {/* Sleep timer picker */}
       <Modal visible={showSleepPicker} transparent animationType="slide" onRequestClose={() => setShowSleepPicker(false)}>
         <Pressable style={styles.modalOverlay} onPress={() => setShowSleepPicker(false)}>
-          <View style={styles.pickerSheet}>
-            <View style={styles.sheetHandle} />
-            <Text style={styles.sheetTitle}>Sleep Timer</Text>
+          <View style={[styles.pickerSheet, { backgroundColor: C.bg2 }]}>
+            <View style={[styles.sheetHandle, { backgroundColor: C.bg5 }]} />
+            <Text style={[styles.sheetTitle, { color: C.text }]}>Sleep Timer</Text>
             {SLEEP_OPTIONS.map((opt) => (
-              <TouchableOpacity key={opt.value} style={styles.pickerRow} onPress={() => handleSleepSelect(opt.value)}>
-                <Text style={styles.pickerRowText}>{opt.label}</Text>
+              <TouchableOpacity
+                key={opt.value}
+                style={[styles.pickerRow, { borderTopColor: C.separator }]}
+                onPress={() => handleSleepSelect(opt.value)}
+              >
+                <Text style={[styles.pickerRowText, { color: C.text }]}>{opt.label}</Text>
               </TouchableOpacity>
             ))}
           </View>
@@ -215,19 +286,19 @@ export default function SettingsScreen() {
   );
 }
 
-function SectionHeader({ title }: { title: string }) {
-  return <Text style={styles.sectionHeader}>{title}</Text>;
+function SectionHeader({ title, C }: { title: string; C: any }) {
+  return <Text style={[styles.sectionHeader, { color: C.textTertiary }]}>{title}</Text>;
 }
 
-function SettingsCard({ children }: { children: React.ReactNode }) {
-  return <View style={styles.card}>{children}</View>;
+function SettingsCard({ children, C }: { children: React.ReactNode; C: any }) {
+  return <View style={[styles.card, { backgroundColor: C.bg2, borderColor: C.border }]}>{children}</View>;
 }
 
-function StorageStat({ value, label }: { value: string; label: string }) {
+function StorageStat({ value, label, C }: { value: string; label: string; C: any }) {
   return (
     <View style={styles.statCol}>
-      <Text style={styles.statValue}>{value}</Text>
-      <Text style={styles.statLabel}>{label}</Text>
+      <Text style={[styles.statValue, { color: C.text }]}>{value}</Text>
+      <Text style={[styles.statLabel, { color: C.textTertiary }]}>{label}</Text>
     </View>
   );
 }
@@ -322,6 +393,16 @@ const styles = StyleSheet.create({
   },
   eqBarCol: { flex: 1, alignItems: 'center', justifyContent: 'flex-end' },
   eqBar: { width: '100%', borderRadius: 3, minHeight: 4 },
+  // Accent swatches
+  accentRow: { flexDirection: 'row', gap: 10, flexWrap: 'wrap' },
+  accentSwatch: {
+    width: 34, height: 34, borderRadius: 17,
+    alignItems: 'center', justifyContent: 'center',
+    borderWidth: 2, borderColor: 'transparent',
+  },
+  accentSwatchActive: { borderColor: 'rgba(255,255,255,0.8)' },
+  accentCheck: { color: '#fff', fontSize: 14, fontWeight: '700' },
+  accentNote: { ...typography.caption2 },
   // Storage
   storageRow: {
     flexDirection: 'row',

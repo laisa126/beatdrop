@@ -169,8 +169,7 @@ export default function LibraryScreen() {
         <PlaylistsTab
           playlists={playlists}
           onPlaylistPress={(pl) => {
-            const plTracks = getPlaylistTracks(pl.id);
-            if (plTracks.length > 0) handleTrackPress(plTracks[0], plTracks);
+            navigation.navigate('PlaylistDetail', { playlistId: pl.id });
           }}
           onCreatePlaylist={() => {
             // Prompt name via Alert

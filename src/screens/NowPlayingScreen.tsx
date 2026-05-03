@@ -10,6 +10,7 @@ import {
   PanResponder,
   Modal,
   Pressable,
+  useColorScheme,
 } from 'react-native';
 import Animated, {
   useAnimatedStyle,
@@ -45,6 +46,7 @@ const { width: W, height: H } = Dimensions.get('window');
 export default function NowPlayingScreen() {
   const navigation = useNavigation<any>();
   const insets = useSafeAreaInsets();
+  const isDark = useColorScheme() !== 'light';
 
   const {
     currentTrack, palette, setPalette,
@@ -201,7 +203,7 @@ export default function NowPlayingScreen() {
   return (
     <GestureDetector gesture={panGesture}>
       <Animated.View style={[styles.screen, screenStyle]}>
-        <StatusBar barStyle="light-content" />
+        <StatusBar barStyle="light-content" />{/* NowPlaying always has dark bg */}
 
         {/* Dynamic blurred background */}
         <View style={StyleSheet.absoluteFill}>

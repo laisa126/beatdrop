@@ -8,6 +8,8 @@ import {
   Image,
   ActivityIndicator,
   RefreshControl,
+  StatusBar,
+  useColorScheme,
   Modal,
   Pressable,
 } from 'react-native';
@@ -20,7 +22,7 @@ import {
 } from '../store/useStore';
 import { scanDeviceLibrary, requestMediaPermission, findLocalLrc } from '../services/MediaLibraryService';
 import { playTrack } from '../services/PlayerService';
-import { colors, typography, radius, spacing } from '../theme/theme';
+import { colors, useAppColors, typography, radius, spacing } from '../theme/theme';
 
 type TabType = 'songs' | 'albums' | 'artists' | 'playlists';
 
@@ -36,6 +38,8 @@ const SORT_OPTIONS: { label: string; value: SortMode }[] = [
 export default function LibraryScreen() {
   const insets = useSafeAreaInsets();
   const navigation = useNavigation<any>();
+  const C = useAppColors();
+  const isDark = useColorScheme() !== 'light';
   const {
     tracks, setTracks,
     setLibraryLoading, libraryLoading,
@@ -101,7 +105,8 @@ export default function LibraryScreen() {
   const currentSortLabel = SORT_OPTIONS.find((o) => o.value === sortMode)?.label ?? 'Sort';
 
   return (
-    <View style={[styles.screen, { paddingTop: insets.top }]}>
+    <View style={[styles.screen, { paddingTop: insets.top, backgroundColor: C.bg0 }]}>
+      <StatusBar barStyle={isDark ? 'light-content' : 'dark-content'} />
       {/* Header */}
       <View style={styles.header}>
         <Text style={styles.headerTitle}>Library</Text>

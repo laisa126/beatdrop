@@ -222,7 +222,21 @@ export default function OnlineSearchScreen() {
           {/* Error */}
           {error && (
             <View style={styles.errBox}>
-              <Text style={styles.errTxt}>{error}</Text>
+              {error.includes('API key') || error.includes('not configured') ? (
+                <>
+                  <Text style={styles.errTitle}>🔑 YouTube API Key Required</Text>
+                  <Text style={styles.errTxt}>
+                    Online search needs a free YouTube Data API v3 key.{'\n\n'}
+                    1. Go to console.cloud.google.com{'\n'}
+                    2. Enable "YouTube Data API v3"{'\n'}
+                    3. Create an API key under Credentials{'\n'}
+                    4. Add to your .env file:{'\n'}
+                    {'   '}YOUTUBE_API_KEY=your_key_here
+                  </Text>
+                </>
+              ) : (
+                <Text style={styles.errTxt}>{error}</Text>
+              )}
             </View>
           )}
 
@@ -433,7 +447,8 @@ const styles = StyleSheet.create({
   quickChipTxt: { ...typography.footnote, fontWeight: '600', color: colors.text },
 
   errBox: { margin: spacing.xl, padding: 14, backgroundColor: 'rgba(255,60,60,0.12)', borderRadius: radius.lg, borderWidth: 1, borderColor: 'rgba(255,60,60,0.3)' },
-  errTxt: { ...typography.subhead, color: '#ff6b6b' },
+  errTitle: { ...typography.subhead, fontWeight: '700', color: '#ff6b6b', marginBottom: 8 },
+  errTxt: { ...typography.footnote, color: '#ff6b6b', lineHeight: 20 },
 
   centered: { flex: 1, alignItems: 'center', justifyContent: 'center', gap: 12, paddingHorizontal: 40 },
   loadingTxt: { ...typography.subhead, color: colors.textSecondary, marginTop: 12 },

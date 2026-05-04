@@ -1,0 +1,9 @@
+{
+  "name": "react-native-get-music-info",
+  "version": "1.0.4",
+  "description": "Local stub – MusicInfo via MediaLibraryService fallback",
+  "main": "index.js",
+  "peerDependencies": {
+    "react-native": "*"
+  }
+}

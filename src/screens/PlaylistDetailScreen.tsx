@@ -12,6 +12,7 @@ import { useNavigation, useRoute, RouteProp } from '@react-navigation/native';
 import { useStore, Track, Playlist } from '../store/useStore';
 import { playTrack } from '../services/PlayerService';
 import { useAppColors, typography, radius, spacing } from '../theme/theme';
+import TextInputModal from '../components/TextInputModal';
 
 // ─── Route params ─────────────────────────────────────────────────────────────
 type PlaylistDetailRouteParams = {
@@ -177,6 +178,7 @@ export default function PlaylistDetailScreen() {
   const tracks = useMemo(() => (playlist ? getPlaylistTracks(playlistId) : []), [playlist, playlists]);
 
   const [showAddTracks, setShowAddTracks] = useState(false);
+  const [renameModalVisible, setRenameModalVisible] = useState(false);
 
   const handlePlayAll = useCallback(async () => {
     if (tracks.length === 0) return;
@@ -201,14 +203,8 @@ export default function PlaylistDetailScreen() {
   }, [playlistId]);
 
   const handleRename = useCallback(() => {
-    Alert.prompt(
-      'Rename Playlist',
-      '',
-      (name: string) => { if (name?.trim()) renamePlaylist(playlistId, name.trim()); },
-      'plain-text',
-      playlist?.name,
-    );
-  }, [playlist, playlistId]);
+    setRenameModalVisible(true);
+  }, []);
 
   const handleDelete = useCallback(() => {
     Alert.alert(
@@ -340,6 +336,19 @@ export default function PlaylistDetailScreen() {
         onClose={() => setShowAddTracks(false)}
         playlistId={playlistId}
         playlistTrackIds={tracks.map((t) => t.id)}
+      />
+
+      {/* Rename modal — Android-safe Alert.prompt replacement */}
+      <TextInputModal
+        visible={renameModalVisible}
+        title="Rename Playlist"
+        defaultValue={playlist?.name ?? ''}
+        confirmText="Rename"
+        onConfirm={(name) => {
+          if (name?.trim()) renamePlaylist(playlistId, name.trim());
+          setRenameModalVisible(false);
+        }}
+        onCancel={() => setRenameModalVisible(false)}
       />
     </View>
   );

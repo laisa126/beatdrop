@@ -14,7 +14,7 @@ import LinearGradient from 'react-native-linear-gradient';
 import { useNavigation } from '@react-navigation/native';
 import { useStore, Track } from '../store/useStore';
 import { playTrack } from '../services/PlayerService';
-import { colors, typography, radius, spacing } from '../theme/theme';
+import { useAppColors, typography, radius, spacing } from '../theme/theme';
 
 // ─── Search Screen ─────────────────────────────────────────────────────────────
 const GENRE_CATEGORIES = [
@@ -35,6 +35,8 @@ const GENRE_CATEGORIES = [
 export function SearchScreen() {
   const insets = useSafeAreaInsets();
   const navigation = useNavigation<any>();
+  const C = useAppColors();
+  const styles = useMemo(() => makeStyles(C), [C]);
   const { tracks, likedTrackIds, setCurrentTrack, setQueue } = useStore();
 
   const [query, setQuery] = useState('');
@@ -91,10 +93,10 @@ export function SearchScreen() {
   }, []);
 
   return (
-    <View style={[styles.screen, { paddingTop: insets.top }]}>
+    <View style={[styles.screen, { paddingTop: insets.top, backgroundColor: C.bg0 }]}>
       {/* Header */}
       <View style={[styles.header, { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }]}>
-        <Text style={styles.headerTitle}>Search</Text>
+        <Text style={[styles.headerTitle, { color: C.text }]}>Search</Text>
         <TouchableOpacity
           style={styles.ytBtn}
           onPress={() => navigation.navigate('OnlineSearch')}
@@ -110,7 +112,7 @@ export function SearchScreen() {
         <TextInput
           style={styles.searchInput}
           placeholder="Songs, artists, albums…"
-          placeholderTextColor={colors.textTertiary}
+          placeholderTextColor={C.textTertiary}
           value={query}
           onChangeText={setQuery}
           returnKeyType="search"
@@ -150,7 +152,7 @@ export function SearchScreen() {
                 <Text style={styles.catEmoji}>{item.emoji}</Text>
                 <Text style={[
                   styles.catLabel,
-                  activeCategory === item.label && { color: colors.accent },
+                  activeCategory === item.label && { color: C.accent },
                 ]}>
                   {item.label}
                 </Text>
@@ -199,12 +201,14 @@ export function SearchScreen() {
 }
 
 function SearchResultRow({ track, onPress }: { track: Track; onPress: (t: Track) => void }) {
+  const C = useAppColors();
+  const styles = useMemo(() => makeStyles(C), [C]);
   return (
     <TouchableOpacity style={styles.resultRow} onPress={() => onPress(track)} activeOpacity={0.7}>
       {track.artwork ? (
         <Image source={{ uri: track.artwork }} style={styles.resultArt} resizeMode="cover" />
       ) : (
-        <LinearGradient colors={[colors.accent + '80', colors.purple + '80']} style={styles.resultArt}>
+        <LinearGradient colors={[C.accent + '80', C.purple + '80']} style={styles.resultArt}>
           <Text style={{ color: 'rgba(255,255,255,0.7)', fontSize: 16 }}>♪</Text>
         </LinearGradient>
       )}
@@ -213,7 +217,7 @@ function SearchResultRow({ track, onPress }: { track: Track; onPress: (t: Track)
         <Text style={styles.resultArtist} numberOfLines={1}>{track.artist}</Text>
       </View>
       <TouchableOpacity hitSlop={12} style={styles.playBtn} onPress={() => onPress(track)}>
-        <Text style={{ color: colors.accent, fontSize: 20 }}>▶</Text>
+        <Text style={{ color: C.accent, fontSize: 20 }}>▶</Text>
       </TouchableOpacity>
     </TouchableOpacity>
   );
@@ -267,6 +271,8 @@ const STATIONS = [
 
 export function RadioScreen() {
   const insets = useSafeAreaInsets();
+  const C = useAppColors();
+  const styles = useMemo(() => makeStyles(C), [C]);
   const [currentStation, setCurrentStation] = useState<string | null>(null);
   const [loading, setLoading] = useState<string | null>(null);
   const playbackState = usePlaybackState();
@@ -304,9 +310,9 @@ export function RadioScreen() {
   };
 
   return (
-    <View style={[styles.screen, { paddingTop: insets.top }]}>
+    <View style={[styles.screen, { paddingTop: insets.top, backgroundColor: C.bg0 }]}>
       <View style={styles.header}>
-        <Text style={styles.headerTitle}>Radio</Text>
+        <Text style={[styles.headerTitle, { color: C.text }]}>Radio</Text>
       </View>
 
       <Text style={styles.radioSubtitle}>Live · SomaFM</Text>
@@ -355,133 +361,91 @@ export function RadioScreen() {
 }
 
 // ─── Styles ────────────────────────────────────────────────────────────────────
-const styles = StyleSheet.create({
-  screen: { flex: 1, backgroundColor: colors.bg0 },
-  header: { paddingHorizontal: spacing.xl, paddingBottom: 10 },
-  headerTitle: { ...typography.largeTitle, color: colors.text },
-  // YouTube button
-  ytBtn: {
-    paddingHorizontal: 12, paddingVertical: 6,
-    borderRadius: radius.full,
-    backgroundColor: '#FF0000' + '22',
-    borderWidth: 1, borderColor: '#FF0000' + '55',
-  },
-  ytBtnText: { ...typography.footnote, color: '#FF453A', fontWeight: '700' },
-  // Search
-  searchBar: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    marginHorizontal: spacing.xl,
-    marginBottom: 20,
-    backgroundColor: colors.bg3,
-    borderRadius: radius.full,
-    paddingHorizontal: 14,
-    paddingVertical: 10,
-    gap: 10,
-  },
-  searchIcon: { fontSize: 16 },
-  searchInput: {
-    flex: 1,
-    ...typography.body,
-    color: colors.text,
-    padding: 0,
-    margin: 0,
-  },
-  clearIcon: { color: colors.textSecondary, fontSize: 14 },
-  categoriesSection: { paddingHorizontal: spacing.xl },
-  catSectionTitle: { ...typography.title3, color: colors.text, marginBottom: 14 },
-  catGrid: { gap: 10 },
-  catRow: { gap: 10, marginBottom: 10 },
-  catCard: {
-    flex: 1,
-    backgroundColor: colors.bg3,
-    borderRadius: radius.lg,
-    padding: 16,
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 10,
-    borderWidth: 1,
-    borderColor: 'transparent',
-  },
-  catCardActive: {
-    borderColor: colors.accentBorder,
-    backgroundColor: colors.accentSoft,
-  },
-  catEmoji: { fontSize: 22 },
-  catLabel: { ...typography.subhead, color: colors.text, fontWeight: '600', flex: 1 },
-  // Results
-  resultsList: { paddingHorizontal: spacing.xl },
-  resultsCount: {
-    ...typography.footnote,
-    color: colors.textTertiary,
-    marginBottom: 10,
-    fontWeight: '600',
-    textTransform: 'uppercase',
-    letterSpacing: 0.6,
-  },
-  resultRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 12,
-    paddingVertical: 9,
-    borderBottomWidth: StyleSheet.hairlineWidth,
-    borderBottomColor: colors.separator,
-  },
-  resultArt: { width: 48, height: 48, borderRadius: radius.sm, alignItems: 'center', justifyContent: 'center' },
-  resultMeta: { flex: 1 },
-  resultTitle: { ...typography.subhead, fontWeight: '600', color: colors.text },
-  resultArtist: { ...typography.caption1, color: colors.textSecondary, marginTop: 2 },
-  playBtn: { padding: 8 },
-  noResults: { paddingTop: 40, alignItems: 'center' },
-  noResultsText: { ...typography.subhead, color: colors.textTertiary },
-  emptySearch: {
-    flex: 1,
-    alignItems: 'center',
-    justifyContent: 'center',
-    paddingHorizontal: 40,
-    paddingBottom: 80,
-  },
-  emptySearchText: {
-    ...typography.subhead,
-    color: colors.textTertiary,
-    textAlign: 'center',
-    lineHeight: 22,
-  },
-  // Radio
-  radioSubtitle: {
-    ...typography.footnote,
-    color: colors.textTertiary,
-    paddingHorizontal: spacing.xl,
-    marginBottom: 18,
-    textTransform: 'uppercase',
-    letterSpacing: 0.8,
-    fontWeight: '600',
-  },
-  stationList: { paddingHorizontal: spacing.xl, gap: 12 },
-  stationCard: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    borderRadius: radius.xl,
-    overflow: 'hidden',
-    padding: 18,
-    gap: 14,
-    marginBottom: 4,
-    borderWidth: 1,
-    borderColor: colors.border,
-  },
-  stationCardActive: { borderColor: colors.accent },
-  stationGradient: { ...StyleSheet.absoluteFillObject, opacity: 0.25 },
-  stationEmoji: { fontSize: 28 },
-  stationInfo: { flex: 1 },
-  stationName: { ...typography.headline, color: colors.text },
-  stationGenre: { ...typography.footnote, color: colors.textSecondary, marginTop: 3 },
-  stationDesc: { ...typography.caption2, color: 'rgba(255,255,255,0.5)', marginTop: 2 },
-  stationPlayBtn: {
-    width: 40,
-    height: 40,
-    borderRadius: 20,
-    backgroundColor: 'rgba(255,255,255,0.15)',
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-});
+type AppColors = ReturnType<typeof useAppColors>;
+
+function makeStyles(C: AppColors) {
+  return StyleSheet.create({
+    screen: { flex: 1, backgroundColor: C.bg0 },
+    header: { paddingHorizontal: spacing.xl, paddingBottom: 10 },
+    headerTitle: { ...typography.largeTitle, color: C.text },
+    // YouTube button
+    ytBtn: {
+      paddingHorizontal: 12, paddingVertical: 6,
+      borderRadius: radius.full,
+      backgroundColor: '#FF0000' + '22',
+      borderWidth: 1, borderColor: '#FF0000' + '55',
+    },
+    ytBtnText: { ...typography.footnote, color: '#FF453A', fontWeight: '700' },
+    // Search
+    searchBar: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      marginHorizontal: spacing.xl,
+      marginBottom: 20,
+      backgroundColor: C.bg3,
+      borderRadius: radius.full,
+      paddingHorizontal: 14,
+      paddingVertical: 10,
+      gap: 10,
+    },
+    searchIcon: { fontSize: 16 },
+    searchInput: { flex: 1, ...typography.body, color: C.text, padding: 0, margin: 0 },
+    clearIcon: { color: C.textSecondary, fontSize: 14 },
+    categoriesSection: { paddingHorizontal: spacing.xl },
+    catSectionTitle: { ...typography.title3, color: C.text, marginBottom: 14 },
+    catGrid: { gap: 10 },
+    catRow: { gap: 10, marginBottom: 10 },
+    catCard: {
+      flex: 1, backgroundColor: C.bg3, borderRadius: radius.lg,
+      padding: 16, flexDirection: 'row', alignItems: 'center',
+      gap: 10, borderWidth: 1, borderColor: 'transparent',
+    },
+    catCardActive: { borderColor: C.accentBorder, backgroundColor: C.accentSoft },
+    catEmoji: { fontSize: 22 },
+    catLabel: { ...typography.subhead, color: C.text, fontWeight: '600', flex: 1 },
+    // Results
+    resultsList: { paddingHorizontal: spacing.xl },
+    resultsCount: {
+      ...typography.footnote, color: C.textTertiary, marginBottom: 10,
+      fontWeight: '600', textTransform: 'uppercase', letterSpacing: 0.6,
+    },
+    resultRow: {
+      flexDirection: 'row', alignItems: 'center', gap: 12,
+      paddingVertical: 9, borderBottomWidth: StyleSheet.hairlineWidth,
+      borderBottomColor: C.separator,
+    },
+    resultArt: { width: 48, height: 48, borderRadius: radius.sm, alignItems: 'center', justifyContent: 'center' },
+    resultMeta: { flex: 1 },
+    resultTitle: { ...typography.subhead, fontWeight: '600', color: C.text },
+    resultArtist: { ...typography.caption1, color: C.textSecondary, marginTop: 2 },
+    playBtn: { padding: 8 },
+    noResults: { paddingTop: 40, alignItems: 'center' },
+    noResultsText: { ...typography.subhead, color: C.textTertiary },
+    emptySearch: { flex: 1, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 40, paddingBottom: 80 },
+    emptySearchText: { ...typography.subhead, color: C.textTertiary, textAlign: 'center', lineHeight: 22 },
+    // Radio
+    radioSubtitle: {
+      ...typography.footnote, color: C.textTertiary, paddingHorizontal: spacing.xl,
+      marginBottom: 18, textTransform: 'uppercase', letterSpacing: 0.8, fontWeight: '600',
+    },
+    stationList: { paddingHorizontal: spacing.xl, gap: 12 },
+    stationCard: {
+      flexDirection: 'row', alignItems: 'center', borderRadius: radius.xl,
+      overflow: 'hidden', padding: 18, gap: 14, marginBottom: 4,
+      borderWidth: 1, borderColor: C.border,
+    },
+    stationCardActive: { borderColor: C.accent },
+    stationGradient: { ...StyleSheet.absoluteFillObject, opacity: 0.25 },
+    stationEmoji: { fontSize: 28 },
+    stationInfo: { flex: 1 },
+    stationName: { ...typography.headline, color: C.text },
+    stationGenre: { ...typography.footnote, color: C.textSecondary, marginTop: 3 },
+    stationDesc: { ...typography.caption2, color: 'rgba(255,255,255,0.5)', marginTop: 2 },
+    stationPlayBtn: {
+      width: 40, height: 40, borderRadius: 20,
+      backgroundColor: 'rgba(255,255,255,0.15)',
+      alignItems: 'center', justifyContent: 'center',
+    },
+  });
+}
+

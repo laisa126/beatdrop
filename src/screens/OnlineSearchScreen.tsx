@@ -23,7 +23,7 @@ import {
 } from '../services/YoutubeService';
 import { fetchLyrics } from '../services/LyricsService';
 import { playTrack, addToQueue } from '../services/PlayerService';
-import { colors, typography, radius, spacing } from '../theme/theme';
+import { useAppColors, typography, radius, spacing } from '../theme/theme';
 
 type TabType = 'search' | 'downloads';
 
@@ -33,6 +33,8 @@ const activeDownloads: Record<string, { progress: number; track?: Track }> = {};
 export default function OnlineSearchScreen() {
   const insets = useSafeAreaInsets();
   const navigation = useNavigation<any>();
+  const C = useAppColors();
+  const styles = React.useMemo(() => makeStyles(C), [C]);
   const { tracks, setTracks, setCurrentTrack, setQueue } = useStore();
 
   const [tab, setTab] = useState<TabType>('search');
@@ -145,7 +147,7 @@ export default function OnlineSearchScreen() {
   ];
 
   return (
-    <View style={[styles.screen, { paddingTop: insets.top }]}>
+    <View style={[styles.screen, { paddingTop: insets.top, backgroundColor: C.bg0 }]}>
       {/* Header */}
       <View style={styles.header}>
         <Text style={styles.title}>Online</Text>
@@ -177,7 +179,7 @@ export default function OnlineSearchScreen() {
                 ref={inputRef}
                 style={styles.searchInput}
                 placeholder="Search YouTube music…"
-                placeholderTextColor={colors.textTertiary}
+                placeholderTextColor={C.textTertiary}
                 value={query}
                 onChangeText={setQuery}
                 onSubmitEditing={handleSearch}
@@ -243,7 +245,7 @@ export default function OnlineSearchScreen() {
           {/* Loading */}
           {loading && (
             <View style={styles.centered}>
-              <ActivityIndicator color={colors.accent} size="large" />
+              <ActivityIndicator color={C.accent} size="large" />
               <Text style={styles.loadingTxt}>Searching YouTube…</Text>
             </View>
           )}
@@ -299,6 +301,8 @@ function YoutubeResultRow({
   onDownload: () => void;
   onAddToQueue: () => void;
 }) {
+  const C = useAppColors();
+  const styles = React.useMemo(() => makeStyles(C), [C]);
   const isDownloading = downloadPct !== undefined;
   const [imgError, setImgError] = useState(false);
 
@@ -314,7 +318,7 @@ function YoutubeResultRow({
             onError={() => setImgError(true)}
           />
         ) : (
-          <LinearGradient colors={['#1a0030', '#BF5AF2']} style={styles.thumbImg}>
+          <LinearGradient colors={['#1a0030', C.purple ?? '#BF5AF2']} style={styles.thumbImg}>
             <Text style={{ fontSize: 20 }}>▶</Text>
           </LinearGradient>
         )}
@@ -367,6 +371,8 @@ function YoutubeResultRow({
 
 // ─── Downloads Tab ────────────────────────────────────────────────────────────
 function DownloadsTab({ downloads, onPlay, onDelete, insets }: any) {
+  const C = useAppColors();
+  const styles = React.useMemo(() => makeStyles(C), [C]);
   if (!downloads.length) {
     return (
       <View style={styles.centered}>
@@ -389,7 +395,7 @@ function DownloadsTab({ downloads, onPlay, onDelete, insets }: any) {
           {item.artwork ? (
             <Image source={{ uri: item.artwork }} style={[styles.thumbImg, { width: 72, height: 54, borderRadius: radius.sm }]} resizeMode="cover" />
           ) : (
-            <LinearGradient colors={['#1a0030','#BF5AF2']} style={[styles.thumbImg,{width:72,height:54,borderRadius:radius.sm,alignItems:'center',justifyContent:'center'}]}>
+            <LinearGradient colors={['#1a0030', C.purple ?? '#BF5AF2']} style={[styles.thumbImg,{width:72,height:54,borderRadius:radius.sm,alignItems:'center',justifyContent:'center'}]}>
               <Text style={{fontSize:20}}>🎵</Text>
             </LinearGradient>
           )}
@@ -413,74 +419,78 @@ function formatTime(s: number): string {
 }
 
 // ─── Styles ───────────────────────────────────────────────────────────────────
-const styles = StyleSheet.create({
-  screen: { flex: 1, backgroundColor: colors.bg0 },
-  header: { paddingHorizontal: spacing.xl, paddingBottom: 10 },
-  title: { fontFamily: 'System', fontSize: 32, fontWeight: '900', color: colors.text, marginBottom: 14 },
+type AppColors = ReturnType<typeof useAppColors>;
 
-  segments: { flexDirection: 'row', backgroundColor: colors.bg3, borderRadius: radius.full, padding: 3 },
-  seg: { flex: 1, paddingVertical: 7, borderRadius: radius.full, alignItems: 'center' },
-  segOn: { backgroundColor: colors.bg5 },
-  segTxt: { ...typography.footnote, fontWeight: '600', color: colors.textSecondary },
-  segTxtOn: { color: colors.text },
+function makeStyles(C: AppColors) {
+  return StyleSheet.create({
+    screen: { flex: 1, backgroundColor: C.bg0 },
+    header: { paddingHorizontal: spacing.xl, paddingBottom: 10 },
+    title: { fontFamily: 'System', fontSize: 32, fontWeight: '900', color: C.text, marginBottom: 14 },
 
-  searchRow: { flexDirection: 'row', paddingHorizontal: spacing.xl, gap: 10, marginTop: 14, marginBottom: 16 },
-  searchBar: {
-    flex: 1, flexDirection: 'row', alignItems: 'center', gap: 10,
-    backgroundColor: colors.bg3, borderRadius: radius.full, paddingHorizontal: 16, paddingVertical: 11,
-  },
-  ytIcon: { fontSize: 14, color: '#FF0000' },
-  searchInput: { flex: 1, ...typography.body, color: colors.text, padding: 0 },
-  clearBtn: { color: colors.textSecondary, fontSize: 13 },
-  searchBtn: {
-    backgroundColor: colors.accent, borderRadius: radius.full,
-    paddingHorizontal: 18, paddingVertical: 11, alignItems: 'center', justifyContent: 'center',
-  },
-  searchBtnTxt: { color: '#fff', fontWeight: '800', fontSize: 14 },
+    segments: { flexDirection: 'row', backgroundColor: C.bg3, borderRadius: radius.full, padding: 3 },
+    seg: { flex: 1, paddingVertical: 7, borderRadius: radius.full, alignItems: 'center' },
+    segOn: { backgroundColor: C.bg5 },
+    segTxt: { ...typography.footnote, fontWeight: '600', color: C.textSecondary },
+    segTxtOn: { color: C.text },
 
-  quickLabel: { ...typography.footnote, color: colors.textTertiary, fontWeight: '700', textTransform: 'uppercase', letterSpacing: 0.8, paddingHorizontal: spacing.xl, marginBottom: 10 },
-  quickList: { paddingHorizontal: spacing.xl, gap: 8 },
-  quickChip: {
-    backgroundColor: colors.bg3, borderRadius: radius.full, paddingHorizontal: 14, paddingVertical: 8,
-    borderWidth: 1, borderColor: colors.border,
-  },
-  quickChipTxt: { ...typography.footnote, fontWeight: '600', color: colors.text },
+    searchRow: { flexDirection: 'row', paddingHorizontal: spacing.xl, gap: 10, marginTop: 14, marginBottom: 16 },
+    searchBar: {
+      flex: 1, flexDirection: 'row', alignItems: 'center', gap: 10,
+      backgroundColor: C.bg3, borderRadius: radius.full, paddingHorizontal: 16, paddingVertical: 11,
+    },
+    ytIcon: { fontSize: 14, color: '#FF0000' },
+    searchInput: { flex: 1, ...typography.body, color: C.text, padding: 0 },
+    clearBtn: { color: C.textSecondary, fontSize: 13 },
+    searchBtn: {
+      backgroundColor: C.accent, borderRadius: radius.full,
+      paddingHorizontal: 18, paddingVertical: 11, alignItems: 'center', justifyContent: 'center',
+    },
+    searchBtnTxt: { color: '#fff', fontWeight: '800', fontSize: 14 },
 
-  errBox: { margin: spacing.xl, padding: 14, backgroundColor: 'rgba(255,60,60,0.12)', borderRadius: radius.lg, borderWidth: 1, borderColor: 'rgba(255,60,60,0.3)' },
-  errTitle: { ...typography.subhead, fontWeight: '700', color: '#ff6b6b', marginBottom: 8 },
-  errTxt: { ...typography.footnote, color: '#ff6b6b', lineHeight: 20 },
+    quickLabel: { ...typography.footnote, color: C.textTertiary, fontWeight: '700', textTransform: 'uppercase', letterSpacing: 0.8, paddingHorizontal: spacing.xl, marginBottom: 10 },
+    quickList: { paddingHorizontal: spacing.xl, gap: 8 },
+    quickChip: {
+      backgroundColor: C.bg3, borderRadius: radius.full, paddingHorizontal: 14, paddingVertical: 8,
+      borderWidth: 1, borderColor: C.border,
+    },
+    quickChipTxt: { ...typography.footnote, fontWeight: '600', color: C.text },
 
-  centered: { flex: 1, alignItems: 'center', justifyContent: 'center', gap: 12, paddingHorizontal: 40 },
-  loadingTxt: { ...typography.subhead, color: colors.textSecondary, marginTop: 12 },
+    errBox: { margin: spacing.xl, padding: 14, backgroundColor: 'rgba(255,60,60,0.12)', borderRadius: radius.lg, borderWidth: 1, borderColor: 'rgba(255,60,60,0.3)' },
+    errTitle: { ...typography.subhead, fontWeight: '700', color: '#ff6b6b', marginBottom: 8 },
+    errTxt: { ...typography.footnote, color: '#ff6b6b', lineHeight: 20 },
 
-  resultsCount: { ...typography.caption2, color: colors.textTertiary, fontWeight: '700', textTransform: 'uppercase', letterSpacing: 0.6, marginBottom: 10 },
-  resultsList: { paddingHorizontal: spacing.xl },
-  resultRow: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 10, borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: colors.separator },
+    centered: { flex: 1, alignItems: 'center', justifyContent: 'center', gap: 12, paddingHorizontal: 40 },
+    loadingTxt: { ...typography.subhead, color: C.textSecondary, marginTop: 12 },
 
-  thumb: { width: 120, height: 68, borderRadius: radius.sm, overflow: 'hidden', flexShrink: 0, position: 'relative' },
-  thumbImg: { width: '100%', height: '100%', alignItems: 'center', justifyContent: 'center' },
-  durBadge: { position: 'absolute', bottom: 4, right: 4, backgroundColor: 'rgba(0,0,0,0.78)', borderRadius: 4, paddingHorizontal: 5, paddingVertical: 2 },
-  durBadgeTxt: { fontSize: 10, color: '#fff', fontWeight: '700' },
-  streamOverlay: { ...StyleSheet.absoluteFillObject, backgroundColor: 'rgba(0,0,0,0.55)', alignItems: 'center', justifyContent: 'center' },
+    resultsCount: { ...typography.caption2, color: C.textTertiary, fontWeight: '700', textTransform: 'uppercase', letterSpacing: 0.6, marginBottom: 10 },
+    resultsList: { paddingHorizontal: spacing.xl },
+    resultRow: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 10, borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: C.separator },
 
-  resultMeta: { flex: 1, minWidth: 0 },
-  resultTitle: { ...typography.footnote, fontWeight: '700', color: colors.text, lineHeight: 17 },
-  resultChannel: { ...typography.caption1, color: colors.textSecondary, marginTop: 3 },
-  resultViews: { ...typography.caption2, color: colors.textTertiary, marginTop: 2 },
+    thumb: { width: 120, height: 68, borderRadius: radius.sm, overflow: 'hidden', flexShrink: 0, position: 'relative' },
+    thumbImg: { width: '100%', height: '100%', alignItems: 'center', justifyContent: 'center' },
+    durBadge: { position: 'absolute', bottom: 4, right: 4, backgroundColor: 'rgba(0,0,0,0.78)', borderRadius: 4, paddingHorizontal: 5, paddingVertical: 2 },
+    durBadgeTxt: { fontSize: 10, color: '#fff', fontWeight: '700' },
+    streamOverlay: { ...StyleSheet.absoluteFillObject, backgroundColor: 'rgba(0,0,0,0.55)', alignItems: 'center', justifyContent: 'center' },
 
-  resultActions: { alignItems: 'center', gap: 8, flexShrink: 0 },
-  dlBtn: { width: 30, height: 30, borderRadius: 15, backgroundColor: colors.accentSoft, alignItems: 'center', justifyContent: 'center', borderWidth: 1, borderColor: colors.accentBorder },
-  dlBtnIcon: { color: colors.accent, fontSize: 12, fontWeight: '800' },
-  queueBtn: { width: 30, height: 30, borderRadius: 15, backgroundColor: colors.bg3, alignItems: 'center', justifyContent: 'center' },
-  queueBtnIcon: { color: colors.textSecondary, fontSize: 16, fontWeight: '700' },
+    resultMeta: { flex: 1, minWidth: 0 },
+    resultTitle: { ...typography.footnote, fontWeight: '700', color: C.text, lineHeight: 17 },
+    resultChannel: { ...typography.caption1, color: C.textSecondary, marginTop: 3 },
+    resultViews: { ...typography.caption2, color: C.textTertiary, marginTop: 2 },
 
-  downloadProgress: { width: 44, alignItems: 'center', gap: 3 },
-  downloadPct: { ...typography.micro, color: colors.accent, fontWeight: '800' },
-  downloadBarTrack: { width: 36, height: 3, backgroundColor: colors.bg5, borderRadius: 2 },
-  downloadBarFill: { height: '100%', backgroundColor: colors.accent, borderRadius: 2 },
+    resultActions: { alignItems: 'center', gap: 8, flexShrink: 0 },
+    dlBtn: { width: 30, height: 30, borderRadius: 15, backgroundColor: C.accentSoft, alignItems: 'center', justifyContent: 'center', borderWidth: 1, borderColor: C.accentBorder },
+    dlBtnIcon: { color: C.accent, fontSize: 12, fontWeight: '800' },
+    queueBtn: { width: 30, height: 30, borderRadius: 15, backgroundColor: C.bg3, alignItems: 'center', justifyContent: 'center' },
+    queueBtnIcon: { color: C.textSecondary, fontSize: 16, fontWeight: '700' },
 
-  deleteBtn: { padding: 8 },
-  deleteBtnTxt: { fontSize: 18 },
-  emptyTitle: { ...typography.title3, color: colors.text, marginTop: 16 },
-  emptyBody: { ...typography.subhead, color: colors.textTertiary, textAlign: 'center', lineHeight: 22 },
-});
+    downloadProgress: { width: 44, alignItems: 'center', gap: 3 },
+    downloadPct: { ...typography.micro, color: C.accent, fontWeight: '800' },
+    downloadBarTrack: { width: 36, height: 3, backgroundColor: C.bg5, borderRadius: 2 },
+    downloadBarFill: { height: '100%', backgroundColor: C.accent, borderRadius: 2 },
+
+    deleteBtn: { padding: 8 },
+    deleteBtnTxt: { fontSize: 18 },
+    emptyTitle: { ...typography.title3, color: C.text, marginTop: 16 },
+    emptyBody: { ...typography.subhead, color: C.textTertiary, textAlign: 'center', lineHeight: 22 },
+  });
+}

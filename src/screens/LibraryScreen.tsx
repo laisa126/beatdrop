@@ -23,6 +23,7 @@ import {
 import { scanDeviceLibrary, requestMediaPermission, findLocalLrc } from '../services/MediaLibraryService';
 import { playTrack } from '../services/PlayerService';
 import { colors, useAppColors, typography, radius, spacing } from '../theme/theme';
+import TextInputModal from '../components/TextInputModal';
 
 type TabType = 'songs' | 'albums' | 'artists' | 'playlists';
 
@@ -54,6 +55,9 @@ export default function LibraryScreen() {
   const [refreshing, setRefreshing] = useState(false);
   const [activeTab, setActiveTab] = useState<TabType>('songs');
   const [showSortMenu, setShowSortMenu] = useState(false);
+  const [textModal, setTextModal] = useState<{
+    title: string; defaultValue?: string; onConfirm: (v: string) => void;
+  } | null>(null);
 
   // ─── Load library ─────────────────────────────────────────────────────────
   const loadLibrary = useCallback(async () => {
@@ -172,27 +176,20 @@ export default function LibraryScreen() {
             navigation.navigate('PlaylistDetail', { playlistId: pl.id });
           }}
           onCreatePlaylist={() => {
-            // Prompt name via Alert
-            const { Alert } = require('react-native');
-            Alert.prompt(
-              'New Playlist',
-              'Enter a name for your playlist',
-              (name: string) => { if (name?.trim()) createPlaylist(name.trim()); },
-              'plain-text',
-              '',
-            );
+            setTextModal({
+              title: 'New Playlist',
+              defaultValue: '',
+              onConfirm: (name) => { if (name?.trim()) createPlaylist(name.trim()); },
+            });
           }}
           onDeletePlaylist={deletePlaylist}
           onRenamePlaylist={(id: string) => {
-            const { Alert } = require('react-native');
             const current = playlists.find((p) => p.id === id)?.name ?? '';
-            Alert.prompt(
-              'Rename Playlist',
-              '',
-              (name: string) => { if (name?.trim()) renamePlaylist(id, name.trim()); },
-              'plain-text',
-              current,
-            );
+            setTextModal({
+              title: 'Rename Playlist',
+              defaultValue: current,
+              onConfirm: (name) => { if (name?.trim()) renamePlaylist(id, name.trim()); },
+            });
           }}
           getPlaylistTracks={getPlaylistTracks}
           insets={insets}
@@ -213,6 +210,16 @@ export default function LibraryScreen() {
         current={sortMode}
         onClose={() => setShowSortMenu(false)}
         onSelect={(m) => { setSortMode(m); setShowSortMenu(false); }}
+      />
+
+      {/* Text input modal (Android-safe Alert.prompt replacement) */}
+      <TextInputModal
+        visible={!!textModal}
+        title={textModal?.title ?? ''}
+        defaultValue={textModal?.defaultValue ?? ''}
+        confirmText="Save"
+        onConfirm={(v) => { textModal?.onConfirm(v); setTextModal(null); }}
+        onCancel={() => setTextModal(null)}
       />
     </View>
   );
@@ -363,6 +370,7 @@ function TrackRow({ track, index, onPress, onQueueNav }: {
   const { currentTrack, toggleLike, isLiked } = useStore();
   const isActive = currentTrack?.id === track.id;
   const [menuOpen, setMenuOpen] = useState(false);
+  const [addPLModal, setAddPLModal] = useState<{ onConfirm: (v: string) => void } | null>(null);
 
   return (
     <>
@@ -451,14 +459,19 @@ function TrackRow({ track, index, onPress, onQueueNav }: {
                   const pls = s.playlists as Playlist[];
                   const addFn = s.addTrackToPlaylist as (pid: string, tid: string) => void;
                   const createFn = s.createPlaylist as (name: string) => string;
+                  const promptNew = () => {
+                    setAddPLModal({
+                      onConfirm: (name: string) => {
+                        if (name?.trim()) { const id = createFn(name.trim()); addFn(id, track.id); }
+                      },
+                    });
+                  };
                   if (pls.length === 0) {
-                    Alert.prompt('New Playlist', 'Enter a name', (name: string) => {
-                      if (name?.trim()) { const id = createFn(name.trim()); addFn(id, track.id); }
-                    }, 'plain-text', '');
+                    promptNew();
                   } else {
                     Alert.alert('Add to Playlist', 'Choose a playlist', [
                       ...pls.map((p) => ({ text: p.name, onPress: () => addFn(p.id, track.id) })),
-                      { text: '+ New Playlist', onPress: () => Alert.prompt('New Playlist', '', (name: string) => { if (name?.trim()) { const id = createFn(name.trim()); addFn(id, track.id); } }, 'plain-text', '') },
+                      { text: '+ New Playlist', onPress: promptNew },
                       { text: 'Cancel', style: 'cancel' as const },
                     ]);
                   }
@@ -473,6 +486,17 @@ function TrackRow({ track, index, onPress, onQueueNav }: {
           </View>
         </Pressable>
       </Modal>
+
+      {/* New-playlist prompt modal (Android-safe) */}
+      <TextInputModal
+        visible={!!addPLModal}
+        title="New Playlist"
+        placeholder="Playlist name"
+        defaultValue=""
+        confirmText="Create"
+        onConfirm={(v) => { addPLModal?.onConfirm(v); setAddPLModal(null); }}
+        onCancel={() => setAddPLModal(null)}
+      />
     </>
   );
 }

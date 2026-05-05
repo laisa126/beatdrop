@@ -8,7 +8,7 @@ import LinearGradient from 'react-native-linear-gradient';
 import { useNavigation } from '@react-navigation/native';
 import { useStore } from '../store/useStore';
 import { setSleepTimer, clearSleepTimer } from '../services/PlayerService';
-import { useAppColors, colors, typography, radius, spacing } from '../theme/theme';
+import {useAppColors, typography, radius, spacing, AppColors } from '../theme/theme';
 
 // ─── Accent color options ─────────────────────────────────────────────────────
 const ACCENT_COLORS = [
@@ -47,6 +47,7 @@ export default function SettingsScreen() {
   const insets = useSafeAreaInsets();
   const navigation = useNavigation<any>();
   const C = useAppColors();
+  const S = makeStyles(C);
   const { sleepTimerEnd, setSleepTimerEnd, tracks, playlists } = useStore();
 
   const [selectedEQ, setSelectedEQ] = useState('flat');
@@ -101,26 +102,26 @@ export default function SettingsScreen() {
   }, [tracks]);
 
   return (
-    <View style={[styles.screen, { paddingTop: insets.top, backgroundColor: C.bg0 }]}>
+    <View style={[S.screen, { paddingTop: insets.top, backgroundColor: C.bg0 }]}>
       {/* Header */}
-      <View style={styles.header}>
-        <TouchableOpacity onPress={() => navigation.goBack()} hitSlop={16} style={styles.backBtn}>
-          <Text style={[styles.backIcon, { color: C.text }]}>‹</Text>
+      <View style={S.header}>
+        <TouchableOpacity onPress={() => navigation.goBack()} hitSlop={16} style={S.backBtn}>
+          <Text style={[S.backIcon, { color: C.text }]}>‹</Text>
         </TouchableOpacity>
-        <Text style={[styles.headerTitle, { color: C.text }]}>Settings</Text>
+        <Text style={[S.headerTitle, { color: C.text }]}>Settings</Text>
         <View style={{ width: 36 }} />
       </View>
 
       <ScrollView
-        contentContainerStyle={[styles.content, { paddingBottom: insets.bottom + 40 }]}
+        contentContainerStyle={[S.content, { paddingBottom: insets.bottom + 40 }]}
         showsVerticalScrollIndicator={false}
       >
         {/* ── Appearance ────────────────────────────────────────────────────── */}
         <SectionHeader title="APPEARANCE" C={C} />
         <SettingsCard C={C}>
           {/* Dark / Light toggle */}
-          <View style={styles.settingRow}>
-            <Text style={[styles.settingLabel, { color: C.text }]}>
+          <View style={S.settingRow}>
+            <Text style={[S.settingLabel, { color: C.text }]}>
               {colorScheme === 'dark' ? '🌙  Dark Mode' : '☀️  Light Mode'}
             </Text>
             <Switch
@@ -132,27 +133,27 @@ export default function SettingsScreen() {
           </View>
 
           {/* Accent color picker */}
-          <View style={[styles.settingRow, styles.rowSeparator, { borderTopColor: C.separator, flexDirection: 'column', alignItems: 'flex-start', gap: 12 }]}>
-            <Text style={[styles.settingLabel, { color: C.text }]}>Accent Colour</Text>
-            <View style={styles.accentRow}>
+          <View style={[S.settingRow, S.rowSeparator, { borderTopColor: C.separator, flexDirection: 'column', alignItems: 'flex-start', gap: 12 }]}>
+            <Text style={[S.settingLabel, { color: C.text }]}>Accent Colour</Text>
+            <View style={S.accentRow}>
               {ACCENT_COLORS.map((ac) => (
                 <TouchableOpacity
                   key={ac.id}
                   style={[
-                    styles.accentSwatch,
+                    S.accentSwatch,
                     { backgroundColor: ac.color },
-                    selectedAccent === ac.id && styles.accentSwatchActive,
+                    selectedAccent === ac.id && S.accentSwatchActive,
                   ]}
                   onPress={() => setSelectedAccent(ac.id)}
                   hitSlop={6}
                 >
                   {selectedAccent === ac.id && (
-                    <Text style={styles.accentCheck}>✓</Text>
+                    <Text style={S.accentCheck}>✓</Text>
                   )}
                 </TouchableOpacity>
               ))}
             </View>
-            <Text style={[styles.accentNote, { color: C.textTertiary }]}>
+            <Text style={[S.accentNote, { color: C.textTertiary }]}>
               Accent colours apply on next launch (requires native theme binding).
             </Text>
           </View>
@@ -162,23 +163,23 @@ export default function SettingsScreen() {
         <SectionHeader title="SLEEP TIMER" C={C} />
         <SettingsCard C={C}>
           {sleepTimerEnd && timeLeft !== null && timeLeft > 0 ? (
-            <View style={styles.sleepActiveRow}>
+            <View style={S.sleepActiveRow}>
               <View>
-                <Text style={[styles.settingLabel, { color: C.text }]}>Sleep in</Text>
-                <Text style={[styles.sleepCountdown, { color: C.accent }]}>{formatTimeLeft(timeLeft)}</Text>
+                <Text style={[S.settingLabel, { color: C.text }]}>Sleep in</Text>
+                <Text style={[S.sleepCountdown, { color: C.accent }]}>{formatTimeLeft(timeLeft)}</Text>
               </View>
-              <TouchableOpacity style={[styles.cancelBtn, { backgroundColor: C.redSoft, borderColor: C.red + '50' }]} onPress={handleClearSleep}>
-                <Text style={[styles.cancelBtnText, { color: C.red }]}>Cancel</Text>
+              <TouchableOpacity style={[S.cancelBtn, { backgroundColor: C.redSoft, borderColor: C.red + '50' }]} onPress={handleClearSleep}>
+                <Text style={[S.cancelBtnText, { color: C.red }]}>Cancel</Text>
               </TouchableOpacity>
             </View>
           ) : (
             <TouchableOpacity
-              style={styles.settingRow}
+              style={S.settingRow}
               onPress={() => setShowSleepPicker(true)}
               activeOpacity={0.8}
             >
-              <Text style={[styles.settingLabel, { color: C.text }]}>Set sleep timer</Text>
-              <Text style={[styles.settingChevron, { color: C.textTertiary }]}>Off ›</Text>
+              <Text style={[S.settingLabel, { color: C.text }]}>Set sleep timer</Text>
+              <Text style={[S.settingChevron, { color: C.textTertiary }]}>Off ›</Text>
             </TouchableOpacity>
           )}
         </SettingsCard>
@@ -186,33 +187,33 @@ export default function SettingsScreen() {
         {/* ── EQ Presets ────────────────────────────────────────────────────── */}
         <SectionHeader title="EQUALISER PRESET" C={C} />
         <SettingsCard C={C}>
-          <Text style={[styles.eqNote, { color: C.textTertiary }]}>
+          <Text style={[S.eqNote, { color: C.textTertiary }]}>
             Select a preset. Full per-band EQ requires a native audio module.
           </Text>
-          <View style={styles.eqGrid}>
+          <View style={S.eqGrid}>
             {EQ_PRESETS.map((preset) => (
               <TouchableOpacity
                 key={preset.id}
-                style={[styles.eqChip, { backgroundColor: C.bg4, borderColor: C.border },
+                style={[S.eqChip, { backgroundColor: C.bg4, borderColor: C.border },
                   selectedEQ === preset.id && { backgroundColor: C.accentSoft, borderColor: C.accentBorder }]}
                 onPress={() => setSelectedEQ(preset.id)}
                 activeOpacity={0.8}
               >
-                <Text style={[styles.eqChipText, { color: C.textSecondary },
+                <Text style={[S.eqChipText, { color: C.textSecondary },
                   selectedEQ === preset.id && { color: C.accent }]}>
                   {preset.name}
                 </Text>
               </TouchableOpacity>
             ))}
           </View>
-          <View style={styles.eqBars}>
+          <View style={S.eqBars}>
             {EQ_PRESETS.find((p) => p.id === selectedEQ)?.bands.map((v, i) => {
               const height = Math.max(4, ((v + 6) / 12) * 48);
               return (
-                <View key={i} style={styles.eqBarCol}>
+                <View key={i} style={S.eqBarCol}>
                   <LinearGradient
                     colors={[C.accent, C.purple]}
-                    style={[styles.eqBar, { height }]}
+                    style={[S.eqBar, { height }]}
                   />
                 </View>
               );
@@ -223,11 +224,11 @@ export default function SettingsScreen() {
         {/* ── Storage ───────────────────────────────────────────────────────── */}
         <SectionHeader title="STORAGE" C={C} />
         <SettingsCard C={C}>
-          <View style={styles.storageRow}>
+          <View style={S.storageRow}>
             <StorageStat value={storageStats.totalTracks.toString()} label="Tracks" C={C} />
-            <View style={[styles.statDivider, { backgroundColor: C.separator }]} />
+            <View style={[S.statDivider, { backgroundColor: C.separator }]} />
             <StorageStat value={playlists.length.toString()} label="Playlists" C={C} />
-            <View style={[styles.statDivider, { backgroundColor: C.separator }]} />
+            <View style={[S.statDivider, { backgroundColor: C.separator }]} />
             <StorageStat
               value={storageStats.estimatedMB > 1024
                 ? `~${(storageStats.estimatedMB / 1024).toFixed(1)} GB`
@@ -241,42 +242,42 @@ export default function SettingsScreen() {
         {/* ── About ─────────────────────────────────────────────────────────── */}
         <SectionHeader title="ABOUT" C={C} />
         <SettingsCard C={C}>
-          <View style={styles.settingRow}>
-            <Text style={[styles.settingLabel, { color: C.text }]}>Version</Text>
-            <Text style={[styles.settingValue, { color: C.textSecondary }]}>1.0.0</Text>
+          <View style={S.settingRow}>
+            <Text style={[S.settingLabel, { color: C.text }]}>Version</Text>
+            <Text style={[S.settingValue, { color: C.textSecondary }]}>1.0.0</Text>
           </View>
-          <View style={[styles.settingRow, styles.rowSeparator, { borderTopColor: C.separator }]}>
-            <Text style={[styles.settingLabel, { color: C.text }]}>Framework</Text>
-            <Text style={[styles.settingValue, { color: C.textSecondary }]}>React Native 0.73.6</Text>
+          <View style={[S.settingRow, S.rowSeparator, { borderTopColor: C.separator }]}>
+            <Text style={[S.settingLabel, { color: C.text }]}>Framework</Text>
+            <Text style={[S.settingValue, { color: C.textSecondary }]}>React Native 0.73.6</Text>
           </View>
-          <View style={[styles.settingRow, styles.rowSeparator, { borderTopColor: C.separator }]}>
-            <Text style={[styles.settingLabel, { color: C.text }]}>Audio</Text>
-            <Text style={[styles.settingValue, { color: C.textSecondary }]}>react-native-track-player</Text>
+          <View style={[S.settingRow, S.rowSeparator, { borderTopColor: C.separator }]}>
+            <Text style={[S.settingLabel, { color: C.text }]}>Audio</Text>
+            <Text style={[S.settingValue, { color: C.textSecondary }]}>react-native-track-player</Text>
           </View>
           <TouchableOpacity
-            style={[styles.settingRow, styles.rowSeparator, { borderTopColor: C.separator }]}
+            style={[S.settingRow, S.rowSeparator, { borderTopColor: C.separator }]}
             onPress={() => Alert.alert('BeatDrop', 'Built with ❤️ using React Native.\nAll streams via SomaFM.')}
             activeOpacity={0.8}
           >
-            <Text style={[styles.settingLabel, { color: C.text }]}>Acknowledgements</Text>
-            <Text style={[styles.settingChevron, { color: C.textTertiary }]}>›</Text>
+            <Text style={[S.settingLabel, { color: C.text }]}>Acknowledgements</Text>
+            <Text style={[S.settingChevron, { color: C.textTertiary }]}>›</Text>
           </TouchableOpacity>
         </SettingsCard>
       </ScrollView>
 
       {/* Sleep timer picker */}
       <Modal visible={showSleepPicker} transparent animationType="slide" onRequestClose={() => setShowSleepPicker(false)}>
-        <Pressable style={styles.modalOverlay} onPress={() => setShowSleepPicker(false)}>
-          <View style={[styles.pickerSheet, { backgroundColor: C.bg2 }]}>
-            <View style={[styles.sheetHandle, { backgroundColor: C.bg5 }]} />
-            <Text style={[styles.sheetTitle, { color: C.text }]}>Sleep Timer</Text>
+        <Pressable style={S.modalOverlay} onPress={() => setShowSleepPicker(false)}>
+          <View style={[S.pickerSheet, { backgroundColor: C.bg2 }]}>
+            <View style={[S.sheetHandle, { backgroundColor: C.bg5 }]} />
+            <Text style={[S.sheetTitle, { color: C.text }]}>Sleep Timer</Text>
             {SLEEP_OPTIONS.map((opt) => (
               <TouchableOpacity
                 key={opt.value}
-                style={[styles.pickerRow, { borderTopColor: C.separator }]}
+                style={[S.pickerRow, { borderTopColor: C.separator }]}
                 onPress={() => handleSleepSelect(opt.value)}
               >
-                <Text style={[styles.pickerRowText, { color: C.text }]}>{opt.label}</Text>
+                <Text style={[S.pickerRowText, { color: C.text }]}>{opt.label}</Text>
               </TouchableOpacity>
             ))}
           </View>
@@ -287,24 +288,25 @@ export default function SettingsScreen() {
 }
 
 function SectionHeader({ title, C }: { title: string; C: any }) {
-  return <Text style={[styles.sectionHeader, { color: C.textTertiary }]}>{title}</Text>;
+  return <Text style={[S.sectionHeader, { color: C.textTertiary }]}>{title}</Text>;
 }
 
 function SettingsCard({ children, C }: { children: React.ReactNode; C: any }) {
-  return <View style={[styles.card, { backgroundColor: C.bg2, borderColor: C.border }]}>{children}</View>;
+  return <View style={[S.card, { backgroundColor: C.bg2, borderColor: C.border }]}>{children}</View>;
 }
 
 function StorageStat({ value, label, C }: { value: string; label: string; C: any }) {
   return (
-    <View style={styles.statCol}>
-      <Text style={[styles.statValue, { color: C.text }]}>{value}</Text>
-      <Text style={[styles.statLabel, { color: C.textTertiary }]}>{label}</Text>
+    <View style={S.statCol}>
+      <Text style={[S.statValue, { color: C.text }]}>{value}</Text>
+      <Text style={[S.statLabel, { color: C.textTertiary }]}>{label}</Text>
     </View>
   );
 }
 
-const styles = StyleSheet.create({
-  screen: { flex: 1, backgroundColor: colors.bg0 },
+function makeStyles(C: AppColors) {
+  return StyleSheet.create({
+  screen: { flex: 1, backgroundColor: C.bg0 },
   header: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -313,12 +315,12 @@ const styles = StyleSheet.create({
     paddingBottom: 12,
   },
   backBtn: { width: 36, alignItems: 'flex-start' },
-  backIcon: { fontSize: 30, color: colors.text, lineHeight: 36 },
-  headerTitle: { ...typography.headline, color: colors.text, fontWeight: '700' },
+  backIcon: { fontSize: 30, color: C.text, lineHeight: 36 },
+  headerTitle: { ...typography.headline, color: C.text, fontWeight: '700' },
   content: { paddingHorizontal: spacing.xl, paddingTop: 8 },
   sectionHeader: {
     ...typography.micro,
-    color: colors.textTertiary,
+    color: C.textTertiary,
     letterSpacing: 0.8,
     fontWeight: '600',
     textTransform: 'uppercase',
@@ -327,10 +329,10 @@ const styles = StyleSheet.create({
     paddingHorizontal: 4,
   },
   card: {
-    backgroundColor: colors.bg2,
+    backgroundColor: C.bg2,
     borderRadius: radius.lg,
     borderWidth: 1,
-    borderColor: colors.border,
+    borderColor: C.border,
     overflow: 'hidden',
   },
   settingRow: {
@@ -342,11 +344,11 @@ const styles = StyleSheet.create({
   },
   rowSeparator: {
     borderTopWidth: StyleSheet.hairlineWidth,
-    borderTopColor: colors.separator,
+    borderTopColor: C.separator,
   },
-  settingLabel: { ...typography.subhead, color: colors.text },
-  settingValue: { ...typography.subhead, color: colors.textSecondary },
-  settingChevron: { ...typography.subhead, color: colors.textTertiary },
+  settingLabel: { ...typography.subhead, color: C.text },
+  settingValue: { ...typography.subhead, color: C.textSecondary },
+  settingChevron: { ...typography.subhead, color: C.textTertiary },
   // Sleep timer
   sleepActiveRow: {
     flexDirection: 'row',
@@ -357,7 +359,7 @@ const styles = StyleSheet.create({
   },
   sleepCountdown: {
     ...typography.title2,
-    color: colors.accent,
+    color: C.accent,
     fontWeight: '700',
     marginTop: 2,
     fontVariant: ['tabular-nums'],
@@ -366,22 +368,22 @@ const styles = StyleSheet.create({
     paddingHorizontal: 16,
     paddingVertical: 8,
     borderRadius: radius.full,
-    backgroundColor: colors.redSoft,
+    backgroundColor: C.redSoft,
     borderWidth: 1,
-    borderColor: colors.red + '50',
+    borderColor: C.red + '50',
   },
-  cancelBtnText: { ...typography.footnote, color: colors.red, fontWeight: '600' },
+  cancelBtnText: { ...typography.footnote, color: C.red, fontWeight: '600' },
   // EQ
-  eqNote: { ...typography.caption1, color: colors.textTertiary, padding: 16, paddingBottom: 12 },
+  eqNote: { ...typography.caption1, color: C.textTertiary, padding: 16, paddingBottom: 12 },
   eqGrid: { flexDirection: 'row', flexWrap: 'wrap', gap: 8, paddingHorizontal: 14, paddingBottom: 14 },
   eqChip: {
     paddingHorizontal: 14, paddingVertical: 7,
     borderRadius: radius.full,
-    backgroundColor: colors.bg4,
-    borderWidth: 1, borderColor: colors.border,
+    backgroundColor: C.bg4,
+    borderWidth: 1, borderColor: C.border,
   },
-  eqChipActive: { backgroundColor: colors.accentSoft, borderColor: colors.accentBorder },
-  eqChipText: { ...typography.footnote, color: colors.textSecondary, fontWeight: '600' },
+  eqChipActive: { backgroundColor: C.accentSoft, borderColor: C.accentBorder },
+  eqChipText: { ...typography.footnote, color: C.textSecondary, fontWeight: '600' },
   eqBars: {
     flexDirection: 'row',
     alignItems: 'flex-end',
@@ -411,22 +413,23 @@ const styles = StyleSheet.create({
     paddingHorizontal: 16,
   },
   statCol: { flex: 1, alignItems: 'center', gap: 4 },
-  statValue: { ...typography.title3, color: colors.text, fontWeight: '700' },
-  statLabel: { ...typography.caption2, color: colors.textTertiary },
-  statDivider: { width: 1, height: 36, backgroundColor: colors.separator },
+  statValue: { ...typography.title3, color: C.text, fontWeight: '700' },
+  statLabel: { ...typography.caption2, color: C.textTertiary },
+  statDivider: { width: 1, height: 36, backgroundColor: C.separator },
   // Modal
   modalOverlay: { flex: 1, backgroundColor: 'rgba(0,0,0,0.6)', justifyContent: 'flex-end' },
   pickerSheet: {
-    backgroundColor: colors.bg2,
+    backgroundColor: C.bg2,
     borderTopLeftRadius: radius.xxl,
     borderTopRightRadius: radius.xxl,
     paddingBottom: 40,
   },
-  sheetHandle: { width: 36, height: 4, borderRadius: 2, backgroundColor: colors.bg5, alignSelf: 'center', marginTop: 12, marginBottom: 12 },
-  sheetTitle: { ...typography.headline, color: colors.text, textAlign: 'center', paddingVertical: 8, paddingBottom: 12 },
+  sheetHandle: { width: 36, height: 4, borderRadius: 2, backgroundColor: C.bg5, alignSelf: 'center', marginTop: 12, marginBottom: 12 },
+  sheetTitle: { ...typography.headline, color: C.text, textAlign: 'center', paddingVertical: 8, paddingBottom: 12 },
   pickerRow: {
     paddingVertical: 16, paddingHorizontal: 28,
-    borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: colors.separator,
+    borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: C.separator,
   },
-  pickerRowText: { ...typography.body, color: colors.text },
-});
+  pickerRowText: { ...typography.body, color: C.text },
+  });
+}

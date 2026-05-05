@@ -8,7 +8,7 @@ import {
   StatusBar,
 } from 'react-native';
 import LinearGradient from 'react-native-linear-gradient';
-import { colors, typography } from '../theme/theme';
+import {typography, AppColors } from '../theme/theme';
 
 const { width: W, height: H } = Dimensions.get('window');
 const BAR_COUNT = 20;
@@ -117,7 +117,7 @@ export default function SplashScreen({ onFinish }: Props) {
   }, []);
 
   return (
-    <Animated.View style={[styles.root, { opacity: screenOpacity }]}>
+    <Animated.View style={[S.root, { opacity: screenOpacity }]}>
       <StatusBar barStyle="light-content" translucent backgroundColor="transparent" />
 
       {/* Deep gradient background */}
@@ -131,7 +131,7 @@ export default function SplashScreen({ onFinish }: Props) {
       {/* Glow blob behind logo */}
       <Animated.View
         style={[
-          styles.glowBlob,
+          S.glowBlob,
           {
             opacity: logoOpacity,
             transform: [{ scale: logoScale }],
@@ -142,7 +142,7 @@ export default function SplashScreen({ onFinish }: Props) {
       {/* Main logo area */}
       <Animated.View
         style={[
-          styles.logoBlock,
+          S.logoBlock,
           {
             opacity: logoOpacity,
             transform: [{ scale: logoScale }],
@@ -150,18 +150,18 @@ export default function SplashScreen({ onFinish }: Props) {
         ]}
       >
         {/* Waveform above text */}
-        <View style={styles.waveContainer}>
+        <View style={S.waveContainer}>
           {bars.map((bar, i) => (
             <Animated.View
               key={i}
               style={[
-                styles.bar,
+                S.bar,
                 {
                   height: bar.height,
                   opacity: bar.opacity,
                   backgroundColor:
-                    i % 3 === 0 ? colors.accent :
-                    i % 3 === 1 ? colors.purple :
+                    i % 3 === 0 ? C.accent :
+                    i % 3 === 1 ? C.purple :
                     'rgba(255,255,255,0.5)',
                 },
               ]}
@@ -170,34 +170,35 @@ export default function SplashScreen({ onFinish }: Props) {
         </View>
 
         {/* BEATDROP wordmark */}
-        <View style={styles.wordmarkRow}>
-          <Text style={styles.wordBeat}>BEAT</Text>
+        <View style={S.wordmarkRow}>
+          <Text style={S.wordBeat}>BEAT</Text>
           <Animated.View
             style={[
-              styles.dropDot,
+              S.dropDot,
               { transform: [{ scale: dotScale }] },
             ]}
           />
-          <Text style={styles.wordDrop}>DROP</Text>
+          <Text style={S.wordDrop}>DROP</Text>
         </View>
 
         {/* Tagline */}
-        <Animated.Text style={[styles.tagline, { opacity: subtitleOpacity }]}>
+        <Animated.Text style={[S.tagline, { opacity: subtitleOpacity }]}>
           Your music. Your world.
         </Animated.Text>
       </Animated.View>
 
       {/* Credit */}
-      <Animated.View style={[styles.creditRow, { opacity: creditOpacity }]}>
-        <View style={styles.creditLine} />
-        <Text style={styles.creditText}>by laisadevstudio</Text>
-        <View style={styles.creditLine} />
+      <Animated.View style={[S.creditRow, { opacity: creditOpacity }]}>
+        <View style={S.creditLine} />
+        <Text style={S.creditText}>by laisadevstudio</Text>
+        <View style={S.creditLine} />
       </Animated.View>
     </Animated.View>
   );
 }
 
-const styles = StyleSheet.create({
+function makeStyles(C: AppColors) {
+  return StyleSheet.create({
   root: {
     flex: 1,
     backgroundColor: '#000',
@@ -209,7 +210,7 @@ const styles = StyleSheet.create({
     width: W * 0.9,
     height: W * 0.9,
     borderRadius: W * 0.45,
-    backgroundColor: colors.accent,
+    backgroundColor: C.accent,
     opacity: 0.07,
     top: H * 0.5 - W * 0.55,
   },
@@ -244,10 +245,10 @@ const styles = StyleSheet.create({
     width: 10,
     height: 10,
     borderRadius: 5,
-    backgroundColor: colors.accent,
+    backgroundColor: C.accent,
     marginHorizontal: 6,
     marginBottom: 4,
-    shadowColor: colors.accent,
+    shadowColor: C.accent,
     shadowOffset: { width: 0, height: 0 },
     shadowOpacity: 1,
     shadowRadius: 12,
@@ -256,7 +257,7 @@ const styles = StyleSheet.create({
   wordDrop: {
     fontSize: 52,
     fontWeight: '900',
-    color: colors.accent,
+    color: C.accent,
     letterSpacing: 6,
   },
   tagline: {
@@ -288,4 +289,5 @@ const styles = StyleSheet.create({
     color: 'rgba(255,255,255,0.55)',
     letterSpacing: 1.5,
   },
-});
+  });
+}

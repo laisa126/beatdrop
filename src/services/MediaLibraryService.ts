@@ -2,13 +2,13 @@ import { PermissionsAndroid, Platform } from 'react-native';
 import RNFS from 'react-native-fs';
 import { Track } from '../store/useStore';
 
-// react-native-get-music-info uses Android MediaMetadataRetriever
-// to extract embedded ID3 tags including artwork
-let MusicInfo: any = null;
+// ─── jsmediatags (pure JS, reads ID3/MP4/OGG tags) ───────────────────────────
+// Works in React Native via the NodeJS Buffer/Stream polyfills Metro provides.
+let jsmediatags: any = null;
 try {
-  MusicInfo = require('react-native-get-music-info').default;
+  jsmediatags = require('jsmediatags');
 } catch {
-  console.warn('[MediaLibrary] react-native-get-music-info not found – install it for full metadata support.');
+  console.warn('[MediaLibrary] jsmediatags not available — metadata will use filename fallback.');
 }
 
 // ─── Constants ────────────────────────────────────────────────────────────────
@@ -24,6 +24,7 @@ export async function requestMediaPermission(): Promise<boolean> {
   if (Platform.OS !== 'android') return true;
   try {
     if (Platform.Version >= 33) {
+      // Android 13+ — use READ_MEDIA_AUDIO
       const result = await PermissionsAndroid.request(
         PermissionsAndroid.PERMISSIONS.READ_MEDIA_AUDIO,
         {
@@ -35,6 +36,7 @@ export async function requestMediaPermission(): Promise<boolean> {
       );
       return result === PermissionsAndroid.RESULTS.GRANTED;
     } else {
+      // Android 12 and below — use READ_EXTERNAL_STORAGE
       const result = await PermissionsAndroid.request(
         PermissionsAndroid.PERMISSIONS.READ_EXTERNAL_STORAGE,
         {
@@ -58,15 +60,12 @@ export async function scanDeviceLibrary(): Promise<Track[]> {
   for (const dir of SCAN_DIRS) {
     try {
       const exists = await RNFS.exists(dir);
-      if (exists) {
-        await scanDirectory(dir, filePaths);
-      }
+      if (exists) await scanDirectory(dir, filePaths);
     } catch {}
   }
 
   if (filePaths.length === 0) return [];
 
-  // Read metadata for each file
   const tracks = await Promise.all(
     filePaths.map(({ path, mtime }) => readTrackMetadata(path, mtime)),
   );
@@ -95,13 +94,27 @@ function isAudioFile(name: string): boolean {
   return SUPPORTED_EXTS.includes(ext);
 }
 
-// ─── Metadata reading ──────────────────────────────────────────────────────────
+// ─── Read tags via jsmediatags ─────────────────────────────────────────────────
+function readTagsAsync(filePath: string): Promise<any> {
+  return new Promise((resolve) => {
+    if (!jsmediatags) return resolve(null);
+    try {
+      jsmediatags.read(filePath, {
+        onSuccess: (tag: any) => resolve(tag?.tags ?? null),
+        onError: () => resolve(null),
+      });
+    } catch {
+      resolve(null);
+    }
+  });
+}
+
+// ─── Metadata reading ─────────────────────────────────────────────────────────
 async function readTrackMetadata(
   filePath: string,
   mtime: Date | null,
 ): Promise<Track | null> {
   try {
-    const fileUrl = `file://${filePath}`;
     const fileName = filePath.split('/').pop() ?? '';
     const nameWithoutExt = fileName.replace(/\.[^.]+$/, '');
 
@@ -111,31 +124,32 @@ async function readTrackMetadata(
     let artwork: string | null = null;
     let duration = 0;
 
-    // Try to get metadata via react-native-get-music-info
-    if (MusicInfo) {
-      try {
-        const info = await MusicInfo.getMusicInfoAsync({ url: fileUrl });
-        if (info) {
-          if (info.title && info.title.trim()) title = info.title.trim();
-          if (info.author && info.author.trim()) artist = info.author.trim();
-          if (info.album && info.album.trim()) album = info.album.trim();
-          if (info.duration) duration = Number(info.duration) / 1000; // ms → s
-          // cover can be a base64 string or a URI
-          if (info.cover) {
-            artwork = info.cover.startsWith('http') || info.cover.startsWith('file')
-              ? info.cover
-              : `data:image/jpeg;base64,${info.cover}`;
-          }
-        }
-      } catch {}
+    // Read ID3/MP4 tags via jsmediatags
+    const tags = await readTagsAsync(filePath);
+    if (tags) {
+      if (tags.title?.trim()) title = tags.title.trim();
+      if (tags.artist?.trim()) artist = tags.artist.trim();
+      if (tags.album?.trim()) album = tags.album.trim();
+
+      // Embedded artwork — jsmediatags returns { data: Uint8Array, format: 'image/jpeg' }
+      const pic = tags.picture;
+      if (pic?.data && pic?.format) {
+        try {
+          // Convert the number[] array to a base64 string
+          const bytes = new Uint8Array(pic.data);
+          let binary = '';
+          bytes.forEach((b) => { binary += String.fromCharCode(b); });
+          const b64 = btoa(binary);
+          artwork = `data:${pic.format};base64,${b64}`;
+        } catch {}
+      }
     }
 
-    // Generate stable ID from file path hash
     const id = simpleHash(filePath);
 
     return {
       id,
-      url: fileUrl,
+      url: `file://${filePath}`,
       title,
       artist,
       album,
@@ -151,7 +165,7 @@ async function readTrackMetadata(
   }
 }
 
-// ─── Local LRC finder ──────────────────────────────────────────────────────────
+// ─── Local LRC finder ─────────────────────────────────────────────────────────
 export async function findLocalLrc(audioFilePath: string): Promise<string | null> {
   const base = audioFilePath.replace(/\.[^.]+$/, '');
   const candidates = [`${base}.lrc`, `${base}.LRC`];
@@ -164,7 +178,7 @@ export async function findLocalLrc(audioFilePath: string): Promise<string | null
   return null;
 }
 
-// ─── Stable hash for file paths ────────────────────────────────────────────────
+// ─── Stable hash for file paths ───────────────────────────────────────────────
 function simpleHash(str: string): string {
   let hash = 0;
   for (let i = 0; i < str.length; i++) {

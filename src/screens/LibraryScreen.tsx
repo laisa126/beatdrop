@@ -22,7 +22,7 @@ import {
 } from '../store/useStore';
 import { scanDeviceLibrary, requestMediaPermission, findLocalLrc } from '../services/MediaLibraryService';
 import { playTrack } from '../services/PlayerService';
-import { colors, useAppColors, typography, radius, spacing } from '../theme/theme';
+import { useAppColors, AppColors, typography, radius, spacing } from '../theme/theme';
 import TextInputModal from '../components/TextInputModal';
 
 type TabType = 'songs' | 'albums' | 'artists' | 'playlists';
@@ -40,6 +40,7 @@ export default function LibraryScreen() {
   const insets = useSafeAreaInsets();
   const navigation = useNavigation<any>();
   const C = useAppColors();
+  const S = makeStyles(C);
   const isDark = useColorScheme() !== 'light';
   const {
     tracks, setTracks,
@@ -109,39 +110,39 @@ export default function LibraryScreen() {
   const currentSortLabel = SORT_OPTIONS.find((o) => o.value === sortMode)?.label ?? 'Sort';
 
   return (
-    <View style={[styles.screen, { paddingTop: insets.top, backgroundColor: C.bg0 }]}>
+    <View style={[S.screen, { paddingTop: insets.top, backgroundColor: C.bg0 }]}>
       <StatusBar barStyle={isDark ? 'light-content' : 'dark-content'} />
       {/* Header */}
-      <View style={styles.header}>
-        <Text style={styles.headerTitle}>Library</Text>
+      <View style={S.header}>
+        <Text style={S.headerTitle}>Library</Text>
         <View style={{ flexDirection: 'row', gap: 8, alignItems: 'center' }}>
           <TouchableOpacity
-            style={styles.sortBtn}
+            style={S.sortBtn}
             onPress={() => setShowSortMenu(true)}
             hitSlop={8}
           >
-            <Text style={styles.sortBtnText}>⇅ {currentSortLabel}</Text>
+            <Text style={S.sortBtnText}>⇅ {currentSortLabel}</Text>
           </TouchableOpacity>
           <TouchableOpacity
-            style={styles.sortBtn}
+            style={S.sortBtn}
             onPress={() => navigation.navigate('Settings')}
             hitSlop={8}
           >
-            <Text style={styles.sortBtnText}>⚙</Text>
+            <Text style={S.sortBtnText}>⚙</Text>
           </TouchableOpacity>
         </View>
       </View>
 
       {/* Segment tabs */}
-      <View style={styles.segmentContainer}>
+      <View style={S.segmentContainer}>
         {(['songs', 'albums', 'artists', 'playlists'] as TabType[]).map((tab) => (
           <TouchableOpacity
             key={tab}
-            style={[styles.segment, activeTab === tab && styles.segmentActive]}
+            style={[S.segment, activeTab === tab && S.segmentActive]}
             onPress={() => setActiveTab(tab)}
             activeOpacity={0.8}
           >
-            <Text style={[styles.segmentText, activeTab === tab && styles.segmentTextActive]}>
+            <Text style={[S.segmentText, activeTab === tab && S.segmentTextActive]}>
               {tab.charAt(0).toUpperCase() + tab.slice(1)}
             </Text>
           </TouchableOpacity>
@@ -233,9 +234,9 @@ function SongsTab({ tracks, recentTracks, refreshing, onRefresh, onTrackPress, i
     <FlatList
       data={tracks}
       keyExtractor={(item) => item.id}
-      contentContainerStyle={[styles.listContent, { paddingBottom: insets.bottom + 150 }]}
+      contentContainerStyle={[S.listContent, { paddingBottom: insets.bottom + 150 }]}
       refreshControl={
-        <RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor={colors.accent} />
+        <RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor={C.accent} />
       }
       ListHeaderComponent={
         recentTracks.length > 0 ? (
@@ -266,30 +267,30 @@ function AlbumsTab({ albums, onAlbumPress, insets, refreshing, onRefresh }: any)
       numColumns={2}
       keyExtractor={(item, i) => item.album + i}
       contentContainerStyle={[
-        styles.albumGrid,
+        S.albumGrid,
         { paddingBottom: insets.bottom + 150 },
       ]}
-      columnWrapperStyle={styles.albumGridRow}
+      columnWrapperStyle={S.albumGridRow}
       refreshControl={
-        <RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor={colors.accent} />
+        <RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor={C.accent} />
       }
       renderItem={({ item }) => (
         <TouchableOpacity
-          style={styles.albumGridCard}
+          style={S.albumGridCard}
           onPress={() => onAlbumPress(item.tracks)}
           activeOpacity={0.8}
         >
           {item.artwork ? (
-            <Image source={{ uri: item.artwork }} style={styles.albumGridArt} resizeMode="cover" />
+            <Image source={{ uri: item.artwork }} style={S.albumGridArt} resizeMode="cover" />
           ) : (
             <LinearGradient
-              colors={[colors.accent + 'aa', colors.purple + 'aa']}
-              style={styles.albumGridArt}
+              colors={[C.accent + 'aa', C.purple + 'aa']}
+              style={S.albumGridArt}
             />
           )}
-          <Text style={styles.albumGridName} numberOfLines={2}>{item.album}</Text>
-          <Text style={styles.albumGridArtist} numberOfLines={1}>{item.artist}</Text>
-          <Text style={styles.albumGridCount}>{item.tracks.length} songs</Text>
+          <Text style={S.albumGridName} numberOfLines={2}>{item.album}</Text>
+          <Text style={S.albumGridArtist} numberOfLines={1}>{item.artist}</Text>
+          <Text style={S.albumGridCount}>{item.tracks.length} songs</Text>
         </TouchableOpacity>
       )}
       showsVerticalScrollIndicator={false}
@@ -303,28 +304,28 @@ function ArtistsTab({ artists, onArtistPress, insets, refreshing, onRefresh }: a
     <FlatList
       data={artists}
       keyExtractor={(item, i) => item.artist + i}
-      contentContainerStyle={[styles.listContent, { paddingBottom: insets.bottom + 150 }]}
+      contentContainerStyle={[S.listContent, { paddingBottom: insets.bottom + 150 }]}
       refreshControl={
-        <RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor={colors.accent} />
+        <RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor={C.accent} />
       }
       renderItem={({ item }) => (
         <TouchableOpacity
-          style={styles.artistRow}
+          style={S.artistRow}
           onPress={() => onArtistPress(item.tracks)}
           activeOpacity={0.8}
         >
           {item.artwork ? (
-            <Image source={{ uri: item.artwork }} style={styles.artistAvatar} />
+            <Image source={{ uri: item.artwork }} style={S.artistAvatar} />
           ) : (
-            <View style={styles.artistAvatarPlaceholder}>
-              <Text style={styles.artistInitial}>
+            <View style={S.artistAvatarPlaceholder}>
+              <Text style={S.artistInitial}>
                 {item.artist.charAt(0).toUpperCase()}
               </Text>
             </View>
           )}
-          <View style={styles.artistInfo}>
-            <Text style={styles.artistName} numberOfLines={1}>{item.artist}</Text>
-            <Text style={styles.artistMeta}>{item.trackCount} songs</Text>
+          <View style={S.artistInfo}>
+            <Text style={S.artistName} numberOfLines={1}>{item.artist}</Text>
+            <Text style={S.artistMeta}>{item.trackCount} songs</Text>
           </View>
         </TouchableOpacity>
       )}
@@ -336,8 +337,8 @@ function ArtistsTab({ artists, onArtistPress, insets, refreshing, onRefresh }: a
 // ─── Recently Played row ───────────────────────────────────────────────────────
 function RecentlyPlayedRow({ tracks, onTrackPress }: { tracks: Track[]; onTrackPress: (t: Track) => void }) {
   return (
-    <View style={styles.recentSection}>
-      <Text style={styles.sectionTitle}>Recently Played</Text>
+    <View style={S.recentSection}>
+      <Text style={S.sectionTitle}>Recently Played</Text>
       <FlatList
         data={tracks}
         horizontal
@@ -345,18 +346,18 @@ function RecentlyPlayedRow({ tracks, onTrackPress }: { tracks: Track[]; onTrackP
         keyExtractor={(item) => 'r' + item.id}
         contentContainerStyle={{ paddingLeft: 20, paddingRight: 8, gap: 14 }}
         renderItem={({ item }) => (
-          <TouchableOpacity style={styles.recentCard} onPress={() => onTrackPress(item)} activeOpacity={0.8}>
+          <TouchableOpacity style={S.recentCard} onPress={() => onTrackPress(item)} activeOpacity={0.8}>
             {item.artwork ? (
-              <Image source={{ uri: item.artwork }} style={styles.recentArt} resizeMode="cover" />
+              <Image source={{ uri: item.artwork }} style={S.recentArt} resizeMode="cover" />
             ) : (
-              <LinearGradient colors={[colors.accent + 'cc', colors.purple + 'cc']} style={styles.recentArt} />
+              <LinearGradient colors={[C.accent + 'cc', C.purple + 'cc']} style={S.recentArt} />
             )}
-            <Text style={styles.recentTitle} numberOfLines={1}>{item.title}</Text>
-            <Text style={styles.recentArtist} numberOfLines={1}>{item.artist}</Text>
+            <Text style={S.recentTitle} numberOfLines={1}>{item.title}</Text>
+            <Text style={S.recentArtist} numberOfLines={1}>{item.artist}</Text>
           </TouchableOpacity>
         )}
       />
-      <Text style={[styles.sectionTitle, { paddingTop: 20 }]}>All Songs</Text>
+      <Text style={[S.sectionTitle, { paddingTop: 20 }]}>All Songs</Text>
     </View>
   );
 }
@@ -375,61 +376,61 @@ function TrackRow({ track, index, onPress, onQueueNav }: {
   return (
     <>
       <TouchableOpacity
-        style={[styles.trackRow, isActive && styles.trackRowActive]}
+        style={[S.trackRow, isActive && S.trackRowActive]}
         onPress={() => onPress(track)}
         activeOpacity={0.7}
       >
-        <View style={styles.trackThumb}>
+        <View style={S.trackThumb}>
           {track.artwork ? (
-            <Image source={{ uri: track.artwork }} style={styles.thumbImage} resizeMode="cover" />
+            <Image source={{ uri: track.artwork }} style={S.thumbImage} resizeMode="cover" />
           ) : (
-            <LinearGradient colors={[colors.accent + '80', colors.purple + '80']} style={styles.thumbImage}>
+            <LinearGradient colors={[C.accent + '80', C.purple + '80']} style={S.thumbImage}>
               <Text style={{ color: 'rgba(255,255,255,0.7)', fontSize: 18 }}>♪</Text>
             </LinearGradient>
           )}
           {isActive && (
-            <View style={styles.activeOverlay}>
-              <Text style={{ color: colors.accent, fontSize: 12 }}>▶</Text>
+            <View style={S.activeOverlay}>
+              <Text style={{ color: C.accent, fontSize: 12 }}>▶</Text>
             </View>
           )}
         </View>
-        <View style={styles.trackMeta}>
+        <View style={S.trackMeta}>
           <Text
-            style={[styles.trackTitle, isActive && { color: colors.accent }]}
+            style={[S.trackTitle, isActive && { color: C.accent }]}
             numberOfLines={1}
           >
             {track.title}
           </Text>
-          <Text style={styles.trackArtist} numberOfLines={1}>
+          <Text style={S.trackArtist} numberOfLines={1}>
             {track.artist}
             {track.album !== 'Unknown Album' ? ` • ${track.album}` : ''}
           </Text>
         </View>
-        <Text style={styles.trackDuration}>{formatTime(track.duration)}</Text>
+        <Text style={S.trackDuration}>{formatTime(track.duration)}</Text>
         <TouchableOpacity
           onPress={() => setMenuOpen(true)}
           hitSlop={12}
-          style={styles.ellipsisBtn}
+          style={S.ellipsisBtn}
         >
-          <Text style={styles.ellipsisIcon}>···</Text>
+          <Text style={S.ellipsisIcon}>···</Text>
         </TouchableOpacity>
       </TouchableOpacity>
 
       {/* Mini context menu */}
       <Modal visible={menuOpen} transparent animationType="fade" onRequestClose={() => setMenuOpen(false)}>
-        <Pressable style={styles.miniMenuOverlay} onPress={() => setMenuOpen(false)}>
-          <View style={styles.miniMenuSheet}>
-            <View style={styles.menuTrackHeader}>
+        <Pressable style={S.miniMenuOverlay} onPress={() => setMenuOpen(false)}>
+          <View style={S.miniMenuSheet}>
+            <View style={S.menuTrackHeader}>
               {track.artwork
-                ? <Image source={{ uri: track.artwork }} style={styles.menuSmallArt} />
-                : <LinearGradient colors={[colors.accent, colors.purple]} style={styles.menuSmallArt} />
+                ? <Image source={{ uri: track.artwork }} style={S.menuSmallArt} />
+                : <LinearGradient colors={[C.accent, C.purple]} style={S.menuSmallArt} />
               }
               <View style={{ flex: 1 }}>
-                <Text style={styles.menuSmallTitle} numberOfLines={1}>{track.title}</Text>
-                <Text style={styles.menuSmallArtist} numberOfLines={1}>{track.artist}</Text>
+                <Text style={S.menuSmallTitle} numberOfLines={1}>{track.title}</Text>
+                <Text style={S.menuSmallArtist} numberOfLines={1}>{track.artist}</Text>
               </View>
             </View>
-            <View style={styles.menuDivider} />
+            <View style={S.menuDivider} />
             {[
               {
                 label: isLiked(track.id) ? '♥ Unlike' : '♡ Like',
@@ -479,8 +480,8 @@ function TrackRow({ track, index, onPress, onQueueNav }: {
                 },
               },
             ].map((opt, i) => (
-              <TouchableOpacity key={i} style={styles.miniMenuItem} onPress={opt.onPress}>
-                <Text style={styles.miniMenuText}>{opt.label}</Text>
+              <TouchableOpacity key={i} style={S.miniMenuItem} onPress={opt.onPress}>
+                <Text style={S.miniMenuText}>{opt.label}</Text>
               </TouchableOpacity>
             ))}
           </View>
@@ -515,25 +516,25 @@ function PlaylistsTab({ playlists, onPlaylistPress, onCreatePlaylist, onDeletePl
     <FlatList
       data={playlists}
       keyExtractor={(item) => item.id}
-      contentContainerStyle={[styles.listContent, { paddingBottom: insets.bottom + 150 }]}
+      contentContainerStyle={[S.listContent, { paddingBottom: insets.bottom + 150 }]}
       ListHeaderComponent={
-        <TouchableOpacity style={styles.createPlaylistBtn} onPress={onCreatePlaylist} activeOpacity={0.8}>
-          <Text style={styles.createPlaylistIcon}>+</Text>
-          <Text style={styles.createPlaylistText}>New Playlist</Text>
+        <TouchableOpacity style={S.createPlaylistBtn} onPress={onCreatePlaylist} activeOpacity={0.8}>
+          <Text style={S.createPlaylistIcon}>+</Text>
+          <Text style={S.createPlaylistText}>New Playlist</Text>
         </TouchableOpacity>
       }
       ListEmptyComponent={
         <View style={{ alignItems: 'center', paddingTop: 40 }}>
           <Text style={{ fontSize: 36 }}>🎵</Text>
-          <Text style={[styles.emptyTitle, { marginTop: 12 }]}>No Playlists</Text>
-          <Text style={styles.emptyBody}>Tap + New Playlist to get started</Text>
+          <Text style={[S.emptyTitle, { marginTop: 12 }]}>No Playlists</Text>
+          <Text style={S.emptyBody}>Tap + New Playlist to get started</Text>
         </View>
       }
       renderItem={({ item }) => {
         const tracks = getPlaylistTracks(item.id);
         const artwork = tracks.find((t) => t.artwork)?.artwork;
         return (
-          <TouchableOpacity style={styles.playlistRow} onPress={() => onPlaylistPress(item)} onLongPress={() => {
+          <TouchableOpacity style={S.playlistRow} onPress={() => onPlaylistPress(item)} onLongPress={() => {
             const { Alert } = require('react-native');
             Alert.alert(item.name, undefined, [
               { text: 'Rename', onPress: () => onRenamePlaylist(item.id) },
@@ -542,14 +543,14 @@ function PlaylistsTab({ playlists, onPlaylistPress, onCreatePlaylist, onDeletePl
             ]);
           }} activeOpacity={0.8}>
             {artwork
-              ? <Image source={{ uri: artwork }} style={styles.playlistArt} />
-              : <LinearGradient colors={[colors.accent + '80', colors.purple + '80']} style={styles.playlistArt}><Text style={{ color: '#fff', fontSize: 22 }}>♪</Text></LinearGradient>
+              ? <Image source={{ uri: artwork }} style={S.playlistArt} />
+              : <LinearGradient colors={[C.accent + '80', C.purple + '80']} style={S.playlistArt}><Text style={{ color: '#fff', fontSize: 22 }}>♪</Text></LinearGradient>
             }
-            <View style={styles.playlistMeta}>
-              <Text style={styles.playlistName} numberOfLines={1}>{item.name}</Text>
-              <Text style={styles.playlistCount}>{tracks.length} song{tracks.length !== 1 ? 's' : ''}</Text>
+            <View style={S.playlistMeta}>
+              <Text style={S.playlistName} numberOfLines={1}>{item.name}</Text>
+              <Text style={S.playlistCount}>{tracks.length} song{tracks.length !== 1 ? 's' : ''}</Text>
             </View>
-            <Text style={styles.ellipsisIcon}>›</Text>
+            <Text style={S.ellipsisIcon}>›</Text>
           </TouchableOpacity>
         );
       }}
@@ -562,20 +563,20 @@ function PlaylistsTab({ playlists, onPlaylistPress, onCreatePlaylist, onDeletePl
 function SortMenu({ visible, current, onClose, onSelect }: any) {
   return (
     <Modal visible={visible} transparent animationType="slide" onRequestClose={onClose}>
-      <Pressable style={styles.menuOverlay} onPress={onClose}>
-        <View style={styles.sortSheet}>
-          <View style={styles.menuHandle} />
-          <Text style={styles.sortTitle}>Sort By</Text>
+      <Pressable style={S.menuOverlay} onPress={onClose}>
+        <View style={S.sortSheet}>
+          <View style={S.menuHandle} />
+          <Text style={S.sortTitle}>Sort By</Text>
           {SORT_OPTIONS.map((opt) => (
             <TouchableOpacity
               key={opt.value}
-              style={[styles.sortItem, current === opt.value && styles.sortItemActive]}
+              style={[S.sortItem, current === opt.value && S.sortItemActive]}
               onPress={() => onSelect(opt.value)}
             >
-              <Text style={[styles.sortItemText, current === opt.value && { color: colors.accent }]}>
+              <Text style={[S.sortItemText, current === opt.value && { color: C.accent }]}>
                 {opt.label}
               </Text>
-              {current === opt.value && <Text style={{ color: colors.accent }}>✓</Text>}
+              {current === opt.value && <Text style={{ color: C.accent }}>✓</Text>}
             </TouchableOpacity>
           ))}
         </View>
@@ -586,19 +587,19 @@ function SortMenu({ visible, current, onClose, onSelect }: any) {
 
 function LoadingView() {
   return (
-    <View style={styles.centered}>
-      <ActivityIndicator color={colors.accent} size="large" />
-      <Text style={styles.loadingText}>Scanning your library...</Text>
+    <View style={S.centered}>
+      <ActivityIndicator color={C.accent} size="large" />
+      <Text style={S.loadingText}>Scanning your library...</Text>
     </View>
   );
 }
 
 function EmptyLibraryView() {
   return (
-    <View style={styles.centered}>
+    <View style={S.centered}>
       <Text style={{ fontSize: 48 }}>🎵</Text>
-      <Text style={styles.emptyTitle}>No Music Found</Text>
-      <Text style={styles.emptyBody}>
+      <Text style={S.emptyTitle}>No Music Found</Text>
+      <Text style={S.emptyBody}>
         Grant media access and add audio files to your device to see your library here.
       </Text>
     </View>
@@ -612,8 +613,9 @@ function formatTime(seconds: number): string {
   return `${m}:${s.toString().padStart(2, '0')}`;
 }
 
-const styles = StyleSheet.create({
-  screen: { flex: 1, backgroundColor: colors.bg0 },
+function makeStyles(C: AppColors) {
+  return StyleSheet.create({
+  screen: { flex: 1, backgroundColor: C.bg0 },
   header: {
     flexDirection: 'row',
     justifyContent: 'space-between',
@@ -621,23 +623,23 @@ const styles = StyleSheet.create({
     paddingHorizontal: spacing.xl,
     paddingBottom: 10,
   },
-  headerTitle: { ...typography.largeTitle, color: colors.text },
+  headerTitle: { ...typography.largeTitle, color: C.text },
   sortBtn: {
     paddingHorizontal: 12,
     paddingVertical: 6,
     borderRadius: radius.full,
-    backgroundColor: colors.bg3,
+    backgroundColor: C.bg3,
   },
   sortBtnText: {
     ...typography.footnote,
-    color: colors.textSecondary,
+    color: C.textSecondary,
     fontWeight: '600',
   },
   segmentContainer: {
     flexDirection: 'row',
     marginHorizontal: spacing.xl,
     marginBottom: 16,
-    backgroundColor: colors.bg3,
+    backgroundColor: C.bg3,
     borderRadius: radius.full,
     padding: 3,
   },
@@ -647,19 +649,19 @@ const styles = StyleSheet.create({
     borderRadius: radius.full,
     alignItems: 'center',
   },
-  segmentActive: { backgroundColor: colors.bg5 },
-  segmentText: { ...typography.footnote, color: colors.textSecondary, fontWeight: '600' },
-  segmentTextActive: { color: colors.text },
+  segmentActive: { backgroundColor: C.bg5 },
+  segmentText: { ...typography.footnote, color: C.textSecondary, fontWeight: '600' },
+  segmentTextActive: { color: C.text },
   centered: { flex: 1, alignItems: 'center', justifyContent: 'center', gap: 12, paddingHorizontal: 40 },
-  loadingText: { ...typography.subhead, color: colors.textSecondary, marginTop: 12 },
+  loadingText: { ...typography.subhead, color: C.textSecondary, marginTop: 12 },
   listContent: { paddingHorizontal: spacing.xl },
   // Recently played
   recentSection: { marginBottom: 8, marginLeft: -spacing.xl },
-  sectionTitle: { ...typography.title2, color: colors.text, paddingHorizontal: spacing.xl, marginBottom: 14 },
+  sectionTitle: { ...typography.title2, color: C.text, paddingHorizontal: spacing.xl, marginBottom: 14 },
   recentCard: { width: 136 },
   recentArt: { width: 136, height: 136, borderRadius: radius.md, marginBottom: 8 },
-  recentTitle: { ...typography.footnote, fontWeight: '700', color: colors.text },
-  recentArtist: { ...typography.caption1, color: colors.textSecondary, marginTop: 2 },
+  recentTitle: { ...typography.footnote, fontWeight: '700', color: C.text },
+  recentArtist: { ...typography.caption1, color: C.textSecondary, marginTop: 2 },
   // Track row
   trackRow: {
     flexDirection: 'row',
@@ -667,10 +669,10 @@ const styles = StyleSheet.create({
     gap: 12,
     paddingVertical: 9,
     borderBottomWidth: StyleSheet.hairlineWidth,
-    borderBottomColor: colors.separator,
+    borderBottomColor: C.separator,
   },
   trackRowActive: {
-    backgroundColor: colors.accentSoft,
+    backgroundColor: C.accentSoft,
     borderRadius: radius.sm,
     paddingHorizontal: 4,
   },
@@ -695,19 +697,19 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   trackMeta: { flex: 1, minWidth: 0 },
-  trackTitle: { ...typography.subhead, fontWeight: '600', color: colors.text },
-  trackArtist: { ...typography.caption1, color: colors.textSecondary, marginTop: 2 },
-  trackDuration: { ...typography.caption2, color: colors.textTertiary, width: 36, textAlign: 'right' },
+  trackTitle: { ...typography.subhead, fontWeight: '600', color: C.text },
+  trackArtist: { ...typography.caption1, color: C.textSecondary, marginTop: 2 },
+  trackDuration: { ...typography.caption2, color: C.textTertiary, width: 36, textAlign: 'right' },
   ellipsisBtn: { padding: 4 },
-  ellipsisIcon: { color: colors.textTertiary, fontSize: 18, letterSpacing: -1 },
+  ellipsisIcon: { color: C.textTertiary, fontSize: 18, letterSpacing: -1 },
   // Albums grid
   albumGrid: { paddingHorizontal: 12 },
   albumGridRow: { gap: 12, marginBottom: 12 },
   albumGridCard: { flex: 1 },
   albumGridArt: { width: '100%', aspectRatio: 1, borderRadius: radius.md, marginBottom: 8 },
-  albumGridName: { ...typography.subhead, fontWeight: '700', color: colors.text },
-  albumGridArtist: { ...typography.caption1, color: colors.textSecondary, marginTop: 2 },
-  albumGridCount: { ...typography.caption2, color: colors.textTertiary, marginTop: 1 },
+  albumGridName: { ...typography.subhead, fontWeight: '700', color: C.text },
+  albumGridArtist: { ...typography.caption1, color: C.textSecondary, marginTop: 2 },
+  albumGridCount: { ...typography.caption2, color: C.textTertiary, marginTop: 1 },
   // Artists list
   artistRow: {
     flexDirection: 'row',
@@ -715,7 +717,7 @@ const styles = StyleSheet.create({
     gap: 14,
     paddingVertical: 10,
     borderBottomWidth: StyleSheet.hairlineWidth,
-    borderBottomColor: colors.separator,
+    borderBottomColor: C.separator,
     paddingHorizontal: spacing.xl,
   },
   artistAvatar: { width: 52, height: 52, borderRadius: 26 },
@@ -723,51 +725,52 @@ const styles = StyleSheet.create({
     width: 52,
     height: 52,
     borderRadius: 26,
-    backgroundColor: colors.bg4,
+    backgroundColor: C.bg4,
     alignItems: 'center',
     justifyContent: 'center',
   },
-  artistInitial: { ...typography.title3, color: colors.text, fontWeight: '700' },
+  artistInitial: { ...typography.title3, color: C.text, fontWeight: '700' },
   artistInfo: { flex: 1 },
-  artistName: { ...typography.subhead, fontWeight: '600', color: colors.text },
-  artistMeta: { ...typography.caption1, color: colors.textSecondary, marginTop: 2 },
+  artistName: { ...typography.subhead, fontWeight: '600', color: C.text },
+  artistMeta: { ...typography.caption1, color: C.textSecondary, marginTop: 2 },
   // Menu modals
   menuOverlay: { flex: 1, backgroundColor: 'rgba(0,0,0,0.55)', justifyContent: 'flex-end' },
-  menuHandle: { width: 36, height: 4, borderRadius: 2, backgroundColor: colors.bg5, alignSelf: 'center', marginTop: 12, marginBottom: 12 },
-  menuDivider: { height: StyleSheet.hairlineWidth, backgroundColor: colors.separator, marginVertical: 4 },
+  menuHandle: { width: 36, height: 4, borderRadius: 2, backgroundColor: C.bg5, alignSelf: 'center', marginTop: 12, marginBottom: 12 },
+  menuDivider: { height: StyleSheet.hairlineWidth, backgroundColor: C.separator, marginVertical: 4 },
   // Sort menu
-  sortSheet: { backgroundColor: colors.bg2, borderTopLeftRadius: radius.xxl, borderTopRightRadius: radius.xxl, paddingBottom: 40 },
-  sortTitle: { ...typography.headline, color: colors.text, textAlign: 'center', paddingHorizontal: 20, paddingVertical: 12 },
+  sortSheet: { backgroundColor: C.bg2, borderTopLeftRadius: radius.xxl, borderTopRightRadius: radius.xxl, paddingBottom: 40 },
+  sortTitle: { ...typography.headline, color: C.text, textAlign: 'center', paddingHorizontal: 20, paddingVertical: 12 },
   sortItem: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingVertical: 14, paddingHorizontal: 24 },
-  sortItemActive: { backgroundColor: colors.accentSoft },
-  sortItemText: { ...typography.body, color: colors.text },
+  sortItemActive: { backgroundColor: C.accentSoft },
+  sortItemText: { ...typography.body, color: C.text },
   // Mini context menu
   miniMenuOverlay: { flex: 1, backgroundColor: 'rgba(0,0,0,0.55)', justifyContent: 'flex-end' },
-  miniMenuSheet: { backgroundColor: colors.bg2, borderTopLeftRadius: radius.xxl, borderTopRightRadius: radius.xxl, paddingBottom: 36 },
+  miniMenuSheet: { backgroundColor: C.bg2, borderTopLeftRadius: radius.xxl, borderTopRightRadius: radius.xxl, paddingBottom: 36 },
   menuTrackHeader: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingHorizontal: 20, paddingVertical: 14 },
   menuSmallArt: { width: 44, height: 44, borderRadius: radius.sm },
-  menuSmallTitle: { ...typography.subhead, fontWeight: '700', color: colors.text },
-  menuSmallArtist: { ...typography.caption1, color: colors.textSecondary, marginTop: 2 },
+  menuSmallTitle: { ...typography.subhead, fontWeight: '700', color: C.text },
+  menuSmallArtist: { ...typography.caption1, color: C.textSecondary, marginTop: 2 },
   miniMenuItem: { paddingVertical: 15, paddingHorizontal: 24 },
-  miniMenuText: { ...typography.body, color: colors.text, fontWeight: '500' },
+  miniMenuText: { ...typography.body, color: C.text, fontWeight: '500' },
   // Empty
-  emptyTitle: { ...typography.title3, color: colors.text, marginTop: 16 },
-  emptyBody: { ...typography.subhead, color: colors.textTertiary, textAlign: 'center', lineHeight: 22 },
+  emptyTitle: { ...typography.title3, color: C.text, marginTop: 16 },
+  emptyBody: { ...typography.subhead, color: C.textTertiary, textAlign: 'center', lineHeight: 22 },
   // Playlists
   createPlaylistBtn: {
     flexDirection: 'row', alignItems: 'center', gap: 12,
     paddingVertical: 14, marginBottom: 8,
-    borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: colors.separator,
+    borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: C.separator,
   },
-  createPlaylistIcon: { width: 50, height: 50, borderRadius: radius.sm, backgroundColor: colors.bg3, textAlign: 'center', lineHeight: 50, fontSize: 24, color: colors.accent, overflow: 'hidden' },
-  createPlaylistText: { ...typography.subhead, color: colors.accent, fontWeight: '600' },
+  createPlaylistIcon: { width: 50, height: 50, borderRadius: radius.sm, backgroundColor: C.bg3, textAlign: 'center', lineHeight: 50, fontSize: 24, color: C.accent, overflow: 'hidden' },
+  createPlaylistText: { ...typography.subhead, color: C.accent, fontWeight: '600' },
   playlistRow: {
     flexDirection: 'row', alignItems: 'center', gap: 12,
     paddingVertical: 9,
-    borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: colors.separator,
+    borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: C.separator,
   },
   playlistArt: { width: 52, height: 52, borderRadius: radius.sm, alignItems: 'center', justifyContent: 'center' },
   playlistMeta: { flex: 1 },
-  playlistName: { ...typography.subhead, fontWeight: '600', color: colors.text },
-  playlistCount: { ...typography.caption1, color: colors.textSecondary, marginTop: 2 },
-});
+  playlistName: { ...typography.subhead, fontWeight: '600', color: C.text },
+  playlistCount: { ...typography.caption1, color: C.textSecondary, marginTop: 2 },
+  });
+}

@@ -39,7 +39,7 @@ import {
   ShuffleIcon, RepeatIcon, HeartIcon, ChevronDownIcon,
   EllipsisIcon, QueueIcon, LyricsIcon, VolumeIcon,
 } from '../components/icons/Icons';
-import { colors, typography, radius, spacing } from '../theme/theme';
+import { colors, useAppColors, AppColors, typography, radius, spacing } from '../theme/theme';
 
 const { width: W, height: H } = Dimensions.get('window');
 
@@ -47,6 +47,7 @@ export default function NowPlayingScreen() {
   const navigation = useNavigation<any>();
   const insets = useSafeAreaInsets();
   const isDark = useColorScheme() !== 'light';
+  const C = useAppColors();
 
   const {
     currentTrack, palette, setPalette,
@@ -232,14 +233,14 @@ export default function NowPlayingScreen() {
         {/* Header */}
         <View style={styles.header}>
           <TouchableOpacity onPress={() => navigation.goBack()} hitSlop={14}>
-            <ChevronDownIcon size={28} color={colors.text} />
+            <ChevronDownIcon size={28} color={C.text} />
           </TouchableOpacity>
           <View style={styles.headerCenter}>
             <Text style={styles.headerLabel}>Now Playing</Text>
             <Text style={styles.headerAlbum} numberOfLines={1}>{currentTrack.album}</Text>
           </View>
           <TouchableOpacity onPress={() => setShowMenu(true)} hitSlop={14}>
-            <EllipsisIcon size={22} color={colors.text} />
+            <EllipsisIcon size={22} color={C.text} />
           </TouchableOpacity>
         </View>
 
@@ -281,7 +282,7 @@ export default function NowPlayingScreen() {
           >
             <HeartIcon
               size={26}
-              color={liked ? palette.primary : colors.textSecondary}
+              color={liked ? palette.primary : C.textSecondary}
               filled={liked}
             />
           </TouchableOpacity>
@@ -324,10 +325,10 @@ export default function NowPlayingScreen() {
         {/* Controls */}
         <View style={styles.controls}>
           <TouchableOpacity onPress={handleShuffleToggle} hitSlop={12}>
-            <ShuffleIcon size={22} color={shuffle ? palette.primary : colors.textSecondary} />
+            <ShuffleIcon size={22} color={shuffle ? palette.primary : C.textSecondary} />
           </TouchableOpacity>
           <TouchableOpacity onPress={() => skipPrev()} hitSlop={10}>
-            <SkipPrevIcon size={34} color={colors.text} />
+            <SkipPrevIcon size={34} color={C.text} />
           </TouchableOpacity>
           <TouchableOpacity
             onPress={() => togglePlay()}
@@ -340,7 +341,7 @@ export default function NowPlayingScreen() {
             }
           </TouchableOpacity>
           <TouchableOpacity onPress={() => skipNext()} hitSlop={10}>
-            <SkipNextIcon size={34} color={colors.text} />
+            <SkipNextIcon size={34} color={C.text} />
           </TouchableOpacity>
           <TouchableOpacity onPress={cycleRepeat} hitSlop={12}>
             {repeat === 'one' ? (
@@ -351,7 +352,7 @@ export default function NowPlayingScreen() {
             ) : (
               <RepeatIcon
                 size={22}
-                color={repeat !== 'off' ? palette.primary : colors.textSecondary}
+                color={repeat !== 'off' ? palette.primary : C.textSecondary}
               />
             )}
           </TouchableOpacity>
@@ -364,7 +365,7 @@ export default function NowPlayingScreen() {
             onPress={() => setShowLyrics(!showLyrics)}
             hitSlop={8}
           >
-            <LyricsIcon size={20} color={showLyrics ? palette.primary : colors.textSecondary} />
+            <LyricsIcon size={20} color={showLyrics ? palette.primary : C.textSecondary} />
             <Text style={[styles.extraLabel, showLyrics && { color: palette.primary }]}>Lyrics</Text>
           </TouchableOpacity>
 
@@ -382,14 +383,14 @@ export default function NowPlayingScreen() {
             onPress={() => navigation.navigate('Queue')}
             hitSlop={8}
           >
-            <QueueIcon size={20} color={colors.textSecondary} />
+            <QueueIcon size={20} color={C.textSecondary} />
             <Text style={styles.extraLabel}>Queue</Text>
           </TouchableOpacity>
         </View>
 
         {/* ─── VOLUME SLIDER ─────────────────────────────────────── */}
         <View style={[styles.volumeRow, { marginBottom: insets.bottom + 16 }]}>
-          <VolumeIcon size={16} color={colors.textSecondary} level="low" />
+          <VolumeIcon size={16} color={C.textSecondary} level="low" />
           <View
             style={styles.volumeTrack}
             onLayout={(e) => { volTrackWidth.current = e.nativeEvent.layout.width; }}
@@ -399,7 +400,7 @@ export default function NowPlayingScreen() {
             <View
               style={[
                 styles.volumeFill,
-                { width: `${displayVol * 100}%`, backgroundColor: colors.textSecondary },
+                { width: `${displayVol * 100}%`, backgroundColor: C.textSecondary },
               ]}
             />
             <View
@@ -409,7 +410,7 @@ export default function NowPlayingScreen() {
               ]}
             />
           </View>
-          <VolumeIcon size={18} color={colors.textSecondary} level="high" />
+          <VolumeIcon size={18} color={C.textSecondary} level="high" />
         </View>
 
         {/* Track options modal */}
@@ -418,6 +419,7 @@ export default function NowPlayingScreen() {
           onClose={() => setShowMenu(false)}
           track={currentTrack}
           palette={palette}
+          C={C}
         />
       </Animated.View>
     </GestureDetector>
@@ -425,7 +427,7 @@ export default function NowPlayingScreen() {
 }
 
 // ─── Track options bottom-sheet ────────────────────────────────────────────────
-function TrackMenu({ visible, onClose, track, palette }: any) {
+function TrackMenu({ visible, onClose, track, palette, C }: any) {
   const navigation = useNavigation<any>();
   const { toggleLike, isLiked } = useStore();
   const liked = track ? isLiked(track.id) : false;
@@ -455,8 +457,8 @@ function TrackMenu({ visible, onClose, track, palette }: any) {
   return (
     <Modal visible={visible} transparent animationType="slide" onRequestClose={onClose}>
       <Pressable style={styles.menuOverlay} onPress={onClose}>
-        <View style={styles.menuSheet}>
-          <View style={styles.menuHandle} />
+        <View style={[styles.menuSheet, { backgroundColor: C?.bg2 ?? colors.bg2 }]}>
+          <View style={[styles.menuHandle, { backgroundColor: C?.bg5 ?? colors.bg5 }]} />
 
           {track && (
             <View style={styles.menuTrackInfo}>
@@ -480,7 +482,7 @@ function TrackMenu({ visible, onClose, track, palette }: any) {
           ))}
 
           <TouchableOpacity style={[styles.menuItem, styles.menuCancel]} onPress={onClose}>
-            <Text style={[styles.menuItemText, { color: colors.textSecondary }]}>Cancel</Text>
+            <Text style={[styles.menuItemText, { color: C.textSecondary }]}>Cancel</Text>
           </TouchableOpacity>
         </View>
       </Pressable>

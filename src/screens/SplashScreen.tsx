@@ -8,7 +8,7 @@ import {
   StatusBar,
 } from 'react-native';
 import LinearGradient from 'react-native-linear-gradient';
-import {typography, AppColors } from '../theme/theme';
+import { useAppColors, typography, AppColors } from '../theme/theme';
 
 const { width: W, height: H } = Dimensions.get('window');
 const BAR_COUNT = 20;
@@ -18,6 +18,9 @@ interface Props {
 }
 
 export default function SplashScreen({ onFinish }: Props) {
+  const C = useAppColors();
+  const S = makeStyles(C);
+
   // Master timeline
   const logoOpacity = useRef(new Animated.Value(0)).current;
   const logoScale = useRef(new Animated.Value(0.7)).current;

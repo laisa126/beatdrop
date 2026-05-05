@@ -131,6 +131,13 @@ async function readTrackMetadata(
       if (tags.artist?.trim()) artist = tags.artist.trim();
       if (tags.album?.trim()) album = tags.album.trim();
 
+      // TLEN tag stores duration in milliseconds (ID3v2)
+      const tlen = tags.TLEN ?? tags.tlen;
+      if (tlen) {
+        const ms = parseInt(String(tlen?.data ?? tlen), 10);
+        if (!isNaN(ms) && ms > 0) duration = ms / 1000;
+      }
+
       // Embedded artwork — jsmediatags returns { data: Uint8Array, format: 'image/jpeg' }
       const pic = tags.picture;
       if (pic?.data && pic?.format) {
@@ -146,6 +153,22 @@ async function readTrackMetadata(
     }
 
     const id = simpleHash(filePath);
+
+    // If duration still 0 (no TLEN tag), estimate from file size + bitrate heuristic.
+    // MP3 @ 128 kbps ≈ 16 KB/s, @ 320 kbps ≈ 40 KB/s. Use 192 kbps median (~24 KB/s).
+    // This is a rough estimate — TrackPlayer will overwrite with the real value on play.
+    if (duration === 0) {
+      try {
+        const stat = await RNFS.stat(filePath);
+        const bytes = Number(stat.size);
+        if (bytes > 0) {
+          const ext = filePath.split('.').pop()?.toLowerCase() ?? '';
+          // bytes / (bitrate_kbps * 125) — use conservative 192 kbps for mp3/m4a, 1411 kbps for wav/flac
+          const kbps = ['wav', 'flac', 'aif', 'aiff'].includes(ext) ? 1411 : 192;
+          duration = Math.round(bytes / (kbps * 125));
+        }
+      } catch {}
+    }
 
     return {
       id,

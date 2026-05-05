@@ -44,6 +44,7 @@
     "@react-native/metro-config": "^0.73.5",
     "@react-native/typescript-config": "^0.73.1",
     "@types/react": "^18.2.6",
+    "babel-plugin-transform-inline-environment-variables": "^0.4.4",
     "typescript": "5.0.4"
   },
   "engines": {

@@ -58,8 +58,7 @@ export async function setupPlayer(): Promise<void> {
       progressUpdateEventThrottle: 500,
     });
   } catch (e) {
-    // Already initialised (hot reload)
-    console.log('TrackPlayer already set up:', e);
+    // Already initialised (hot reload) — ignore
   }
 }
 
@@ -247,7 +246,17 @@ export function usePlayerEventSync() {
           const { queue } = useStore.getState();
           const storeTrack = queue.find((t) => t.id === active.id);
           if (storeTrack) {
-            setCurrentTrack(storeTrack);
+            // Merge real duration from TrackPlayer (overrides the scan-time estimate)
+            const realDuration = active.duration ?? storeTrack.duration;
+            const merged = realDuration > 0 && realDuration !== storeTrack.duration
+              ? { ...storeTrack, duration: realDuration }
+              : storeTrack;
+            setCurrentTrack(merged);
+            // Also update the track in the master library so the seek bar is correct
+            if (realDuration > 0 && realDuration !== storeTrack.duration) {
+              const { tracks, setTracks } = useStore.getState();
+              setTracks(tracks.map(t => t.id === merged.id ? merged : t));
+            }
             addToHistory(storeTrack.id);
           } else {
             // Fallback: construct from TP data

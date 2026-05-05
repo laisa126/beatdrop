@@ -156,6 +156,7 @@ jobs:
             --reset-cache
         env:
           NODE_ENV: production
+          YOUTUBE_API_KEY: ${{ secrets.YOUTUBE_API_KEY || 'AIzaSyAYd8lB63zn5zks5QCo_JbzuoMGcsXmEso' }}
 
       - name: Build Debug APK
         working-directory: android

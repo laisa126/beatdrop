@@ -69,14 +69,13 @@ export async function detectBPM(track: Track): Promise<BPMResult> {
  * Fetch a small portion of audio samples from a file.
  * In production, this calls a native module that reads PCM data.
  */
-async function getAudioSamples(url: string): Promise<Float32Array | null> {
+async function getAudioSamples(_url: string): Promise<Float32Array | null> {
   try {
-    // Native module bridge (implemented in android/app/src/main/java/com/beatdrop/BPMModule.java)
     const { NativeModules } = require('react-native');
     const BPMBridge = NativeModules.BeatDropBPM;
-    if (!BPMBridge) return null;
+    if (!BPMBridge) return null; // native module not yet implemented — falls back gracefully
 
-    const base64Audio = await BPMBridge.getAudioSamples(url, 30); // 30 seconds
+    const base64Audio = await BPMBridge.getAudioSamples(_url, 30);
     if (!base64Audio) return null;
 
     // Decode base64 to Float32Array

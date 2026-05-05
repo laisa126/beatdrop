@@ -13,7 +13,6 @@ permissions:
 env:
   JAVA_VERSION: '17'
   NODE_VERSION: '20'
-  GRADLE_VERSION: '8.7'
   NDK_VERSION: '26.1.10909125'
   BUILD_TOOLS: '35.0.0'
   COMPILE_SDK: '35'
@@ -42,18 +41,20 @@ jobs:
         with:
           node-version: '20'
 
-      # Cache keyed on package.json — no lockfile required
+      # Cache keyed on package-lock.json for reproducible installs
       - name: Cache node_modules
         id: cache-npm
         uses: actions/cache@v4
         with:
           path: node_modules
-          key: npm-v3-${{ runner.os }}-${{ hashFiles('package.json') }}
+          key: npm-v4-${{ runner.os }}-${{ hashFiles('package-lock.json') }}
+          restore-keys: |
+            npm-v4-${{ runner.os }}-
 
-      # npm install (not npm ci) — works without package-lock.json
+      # npm ci is faster and reproducible when a lockfile is present
       - name: Install JS dependencies
         if: steps.cache-npm.outputs.cache-hit != 'true'
-        run: npm install --legacy-peer-deps
+        run: npm ci --legacy-peer-deps
 
       - name: Install Android SDK + NDK + CMake
         run: |
@@ -68,26 +69,22 @@ jobs:
             "cmake;3.22.1"
           echo "ANDROID_NDK_HOME=$ANDROID_HOME/ndk/26.1.10909125" >> $GITHUB_ENV
 
-      # Download JAR directly from Gradle's GitHub — reliable, no temp project needed
       - name: Verify Gradle wrapper JAR
         run: |
           set -e
-          # gradle-wrapper.jar is committed to the repo; just verify and fix perms.
-          # (GitHub raw returns 403 for binary files, so curl from there never worked.)
           JAR="android/gradle/wrapper/gradle-wrapper.jar"
           if [ ! -f "$JAR" ]; then
             echo "ERROR: $JAR missing — it must be committed to the repo" && exit 1
           fi
           chmod +x android/gradlew
-          echo "JAR: $(du -sh $JAR)"
+          echo "JAR OK: $(du -sh $JAR)"
 
-      - name: Install Gradle init script (force bcprov 1.77 everywhere)
+      # Force bcprov 1.77 everywhere — bcprov >= 1.78 ships Java 21 bytecode
+      # which JDK 17 cannot instrument (class file major version 65 error).
+      - name: Install Gradle init script (force bcprov 1.77)
         run: |
           mkdir -p ~/.gradle/init.d
           cat > ~/.gradle/init.d/force-bcprov.gradle << 'INITEOF'
-          // Gradle init script: applied before every project and every buildscript
-          // Forces bcprov-jdk18on to 1.77 so JDK 17 never encounters the Java 21
-          // bytecode (class file major version 65) shipped in 1.78+.
           allprojects {
             buildscript {
               configurations.all {
@@ -110,8 +107,7 @@ jobs:
             }
           }
           INITEOF
-          echo "Init script installed:"
-          cat ~/.gradle/init.d/force-bcprov.gradle
+          echo "Init script installed"
 
       - name: Cache Gradle
         uses: actions/cache@v4
@@ -119,34 +115,19 @@ jobs:
           path: |
             ~/.gradle/caches
             ~/.gradle/wrapper/dists
-          key: gradle-v4-${{ runner.os }}-${{ hashFiles('android/**/*.gradle*', 'android/gradle/wrapper/gradle-wrapper.properties') }}
+          key: gradle-v5-${{ runner.os }}-${{ hashFiles('android/**/*.gradle*', 'android/gradle/wrapper/gradle-wrapper.properties') }}
+          restore-keys: |
+            gradle-v5-${{ runner.os }}-
 
-      # The @react-native/gradle-plugin npm package is missing settings.gradle.kts
-      # which Gradle needs to treat it as a composite build. Create it.
-      - name: Prepare RN Gradle plugin composite build
-        run: |
-          PLUGIN_DIR="node_modules/@react-native/gradle-plugin"
-          if [ ! -d "$PLUGIN_DIR" ]; then
-            echo "ERROR: $PLUGIN_DIR not found" && exit 1
-          fi
-          echo "Plugin contents:"
-          ls "$PLUGIN_DIR"
-          # Create settings.gradle.kts so Gradle can include this as a composite build
-          if [ ! -f "$PLUGIN_DIR/settings.gradle.kts" ] && [ ! -f "$PLUGIN_DIR/settings.gradle" ]; then
-            printf 'rootProject.name = "gradle-plugin"\npluginManagement {\n    repositories {\n        gradlePluginPortal()\n        mavenCentral()\n        google()\n    }\n}\n' > "$PLUGIN_DIR/settings.gradle.kts"
-            echo "Created settings.gradle.kts"
-          else
-            echo "settings file already exists"
-          fi
-          cat "$PLUGIN_DIR/settings.gradle.kts" 2>/dev/null || cat "$PLUGIN_DIR/settings.gradle" 2>/dev/null
-
-      # RNGH 2.12.1 Kotlin nullable fix
+      # Patch RNGH 2.12.1 Kotlin nullable compilation bug
       - name: Patch react-native-gesture-handler
         run: |
           FILE="node_modules/react-native-gesture-handler/android/src/main/java/com/swmansion/gesturehandler/react/RNGestureHandlerModule.kt"
           if [ -f "$FILE" ]; then
             sed -i 's/decorateRuntime(jsContext\.get())/decorateRuntime(jsContext!!.get())/g' "$FILE"
-            echo "Patched RNGH"
+            echo "Patched RNGH nullable"
+          else
+            echo "RNGH file not found — patch not needed"
           fi
 
       - name: Generate debug keystore
@@ -158,9 +139,12 @@ jobs:
               -keyalg RSA -keysize 2048 -validity 10000 \
               -storepass android -keypass android \
               -dname "CN=BeatDrop,O=BeatDrop,C=US" 2>/dev/null
+            echo "Generated debug.keystore"
+          else
+            echo "debug.keystore already exists"
           fi
 
-      - name: Create assets dir + Bundle JS
+      - name: Bundle JS (Metro)
         run: |
           mkdir -p android/app/src/main/assets
           npx react-native bundle \
@@ -194,10 +178,6 @@ jobs:
             -Pkotlin.incremental=false
         env:
           ANDROID_NDK_HOME: ${{ env.ANDROID_NDK_HOME }}
-          KEYSTORE_PATH: debug.keystore
-          KEYSTORE_PASSWORD: android
-          KEY_ALIAS: androiddebugkey
-          KEY_PASSWORD: android
 
       - name: Sign Release APK (if keystore secret set)
         if: ${{ env.KEYSTORE_BASE64 != '' }}

@@ -26,7 +26,7 @@ import { useStore } from '../store/useStore';
 const YT_API_KEY  = process.env.YOUTUBE_API_KEY ?? 'YOUR_YOUTUBE_DATA_API_KEY';
 const YT_SEARCH   = 'https://www.googleapis.com/youtube/v3/search';
 const YT_VIDEOS   = 'https://www.googleapis.com/youtube/v3/videos';
-const DOWNLOAD_DIR = RNFS.ExternalStorageDirectoryPath + '/BeatDrop/Downloads';
+const DOWNLOAD_DIR = RNFS.ExternalDirectoryPath + '/BeatDrop/Downloads';
 
 // Lazy-load ytdl to avoid build issues if not installed
 let ytdl: any = null;

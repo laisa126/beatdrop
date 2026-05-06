@@ -15,6 +15,12 @@ export async function extractPalette(artworkUri: string | null): Promise<Dynamic
     const buf = await res.arrayBuffer();
     const bytes = new Uint8Array(buf);
 
+    // Reject PNG: magic bytes 0x89 0x50 0x4E 0x47 — Deflate-compressed,
+    // not raw RGB; sampling would produce garbage palette values.
+    if (bytes[0] === 0x89 && bytes[1] === 0x50 && bytes[2] === 0x4e && bytes[3] === 0x47) {
+      return defaultPalette;
+    }
+
     // Locate JPEG SOF marker (0xFFC0) to get width/height
     // Fall back to sampling every Nth byte as RGB triplets
     const samples = sampleRGB(bytes);

@@ -7,7 +7,7 @@ import AppNavigator from './src/navigation/AppNavigator';
 import SplashScreen from './src/screens/SplashScreen';
 import { setupPlayer, usePlayerEventSync } from './src/services/PlayerService';
 
-LogBox.ignoreLogs(['RCTBridge required', 'Non-serializable values', 'VirtualizedLists should']);
+LogBox.ignoreLogs(['RCTBridge required', 'VirtualizedLists should']);
 
 function AppInner() {
   // Keeps Zustand store in sync with TrackPlayer events (auto-advance, play/pause)

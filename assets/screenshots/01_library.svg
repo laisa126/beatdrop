@@ -1,0 +1,190 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="390" height="844" viewBox="0 0 390 844">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#0a0010"/>
+      <stop offset="100%" stop-color="#000000"/>
+    </linearGradient>
+    <linearGradient id="acc" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#BF5AF2"/>
+      <stop offset="100%" stop-color="#9B3DD6"/>
+    </linearGradient>
+    <linearGradient id="pill" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#BF5AF2" stop-opacity="0.25"/>
+      <stop offset="100%" stop-color="#9B3DD6" stop-opacity="0.05"/>
+    </linearGradient>
+    <linearGradient id="artA" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#6E40C9"/>
+      <stop offset="100%" stop-color="#BF5AF2"/>
+    </linearGradient>
+    <linearGradient id="artB" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#FF453A"/>
+      <stop offset="100%" stop-color="#FF9F0A"/>
+    </linearGradient>
+    <linearGradient id="artC" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#30D158"/>
+      <stop offset="100%" stop-color="#0A84FF"/>
+    </linearGradient>
+    <linearGradient id="artD" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#FF9F0A"/>
+      <stop offset="100%" stop-color="#FF453A"/>
+    </linearGradient>
+    <linearGradient id="artE" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#0A84FF"/>
+      <stop offset="100%" stop-color="#BF5AF2"/>
+    </linearGradient>
+    <linearGradient id="tabBar" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#080808" stop-opacity="0.92"/>
+      <stop offset="100%" stop-color="#000000"/>
+    </linearGradient>
+    <filter id="glow">
+      <feGaussianBlur stdDeviation="3" result="blur"/>
+      <feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge>
+    </filter>
+    <filter id="softShadow">
+      <feDropShadow dx="0" dy="4" stdDeviation="8" flood-color="#BF5AF2" flood-opacity="0.3"/>
+    </filter>
+    <clipPath id="roundedRect">
+      <rect width="390" height="844" rx="44" ry="44"/>
+    </clipPath>
+  </defs>
+
+  <!-- Phone body -->
+  <rect width="390" height="844" rx="44" ry="44" fill="url(#bg)" clip-path="url(#roundedRect)"/>
+
+  <!-- Status bar -->
+  <text x="24" y="28" font-family="SF Pro Display, -apple-system, sans-serif" font-size="13" font-weight="600" fill="white">9:41</text>
+  <!-- Signal/WiFi/Battery icons -->
+  <rect x="310" y="18" width="18" height="9" rx="2" fill="none" stroke="white" stroke-width="1.5"/>
+  <rect x="311" y="19" width="12" height="7" rx="1.5" fill="white"/>
+  <rect x="328.5" y="20.5" width="2" height="6" rx="1" fill="white"/>
+  <circle cx="295" cy="22" r="6" fill="none" stroke="white" stroke-width="1.5"/>
+  <path d="M289.5 19 Q295 14 300.5 19" fill="none" stroke="white" stroke-width="1.5" stroke-linecap="round"/>
+  <path d="M287 16.5 Q295 9.5 303 16.5" fill="none" stroke="white" stroke-width="1.5" stroke-linecap="round"/>
+  <circle cx="295" cy="22" r="2" fill="white"/>
+
+  <!-- Header -->
+  <text x="24" y="76" font-family="SF Pro Display, -apple-system, sans-serif" font-size="32" font-weight="800" fill="white" letter-spacing="-0.5">Library</text>
+  <!-- Sort icon -->
+  <circle cx="358" cy="63" r="18" fill="rgba(191,90,242,0.12)"/>
+  <path d="M350 58 H366 M352 63 H364 M354 68 H362" stroke="#BF5AF2" stroke-width="1.8" stroke-linecap="round"/>
+
+  <!-- Tab pills: Songs | Albums | Artists | Playlists -->
+  <rect x="16" y="90" width="360" height="36" rx="12" fill="rgba(255,255,255,0.05)"/>
+  <!-- Active pill -->
+  <rect x="19" y="93" width="84" height="30" rx="10" fill="url(#acc)" filter="url(#softShadow)"/>
+  <text x="61" y="113" font-family="SF Pro Display, -apple-system, sans-serif" font-size="13" font-weight="700" fill="white" text-anchor="middle">Songs</text>
+  <text x="143" y="113" font-family="SF Pro Display, -apple-system, sans-serif" font-size="13" font-weight="500" fill="rgba(255,255,255,0.5)" text-anchor="middle">Albums</text>
+  <text x="226" y="113" font-family="SF Pro Display, -apple-system, sans-serif" font-size="13" font-weight="500" fill="rgba(255,255,255,0.5)" text-anchor="middle">Artists</text>
+  <text x="318" y="113" font-family="SF Pro Display, -apple-system, sans-serif" font-size="13" font-weight="500" fill="rgba(255,255,255,0.5)" text-anchor="middle">Playlists</text>
+
+  <!-- Track rows -->
+  <!-- Track 1 -->
+  <rect x="16" y="138" width="46" height="46" rx="10" fill="url(#artA)"/>
+  <text x="39" y="165" font-family="sans-serif" font-size="18" fill="white" text-anchor="middle">♪</text>
+  <text x="72" y="157" font-family="SF Pro Display, -apple-system, sans-serif" font-size="15" font-weight="600" fill="white">Midnight Pulse</text>
+  <text x="72" y="174" font-family="SF Pro Display, -apple-system, sans-serif" font-size="12" fill="rgba(255,255,255,0.5)">The Echo Drift · 3:42</text>
+  <path d="M368 161 L376 161 M376 161 L372 157 M376 161 L372 165" stroke="rgba(255,255,255,0.25)" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+  <line x1="72" y1="194" x2="374" y2="194" stroke="rgba(255,255,255,0.06)" stroke-width="1"/>
+
+  <!-- Track 2 — currently playing -->
+  <rect x="16" y="204" width="46" height="46" rx="10" fill="url(#artB)"/>
+  <text x="39" y="231" font-family="sans-serif" font-size="18" fill="white" text-anchor="middle">♪</text>
+  <text x="72" y="223" font-family="SF Pro Display, -apple-system, sans-serif" font-size="15" font-weight="600" fill="#BF5AF2">Neon Horizon</text>
+  <text x="72" y="240" font-family="SF Pro Display, -apple-system, sans-serif" font-size="12" fill="rgba(191,90,242,0.7)">AURORA · 4:18</text>
+  <!-- Playing indicator bars -->
+  <rect x="355" y="217" width="3" height="16" rx="1.5" fill="#BF5AF2">
+    <animate attributeName="height" values="16;8;16" dur="0.8s" repeatCount="indefinite"/>
+    <animate attributeName="y" values="217;221;217" dur="0.8s" repeatCount="indefinite"/>
+  </rect>
+  <rect x="360" y="221" width="3" height="12" rx="1.5" fill="#BF5AF2">
+    <animate attributeName="height" values="12;18;12" dur="0.6s" repeatCount="indefinite"/>
+    <animate attributeName="y" values="221;218;221" dur="0.6s" repeatCount="indefinite"/>
+  </rect>
+  <rect x="365" y="219" width="3" height="14" rx="1.5" fill="#BF5AF2">
+    <animate attributeName="height" values="14;6;14" dur="1s" repeatCount="indefinite"/>
+    <animate attributeName="y" values="219;223;219" dur="1s" repeatCount="indefinite"/>
+  </rect>
+  <line x1="72" y1="260" x2="374" y2="260" stroke="rgba(255,255,255,0.06)" stroke-width="1"/>
+
+  <!-- Track 3 -->
+  <rect x="16" y="270" width="46" height="46" rx="10" fill="url(#artC)"/>
+  <text x="39" y="297" font-family="sans-serif" font-size="18" fill="white" text-anchor="middle">♪</text>
+  <text x="72" y="289" font-family="SF Pro Display, -apple-system, sans-serif" font-size="15" font-weight="600" fill="white">Gravity Well</text>
+  <text x="72" y="306" font-family="SF Pro Display, -apple-system, sans-serif" font-size="12" fill="rgba(255,255,255,0.5)">Pulse Theory · 5:01</text>
+  <path d="M368 293 L376 293 M376 293 L372 289 M376 293 L372 297" stroke="rgba(255,255,255,0.25)" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+  <line x1="72" y1="326" x2="374" y2="326" stroke="rgba(255,255,255,0.06)" stroke-width="1"/>
+
+  <!-- Track 4 -->
+  <rect x="16" y="336" width="46" height="46" rx="10" fill="url(#artD)"/>
+  <text x="39" y="363" font-family="sans-serif" font-size="18" fill="white" text-anchor="middle">♪</text>
+  <text x="72" y="355" font-family="SF Pro Display, -apple-system, sans-serif" font-size="15" font-weight="600" fill="white">Solar Flare</text>
+  <text x="72" y="372" font-family="SF Pro Display, -apple-system, sans-serif" font-size="12" fill="rgba(255,255,255,0.5)">Void Protocol · 3:57</text>
+  <path d="M368 359 L376 359 M376 359 L372 355 M376 359 L372 363" stroke="rgba(255,255,255,0.25)" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+  <line x1="72" y1="392" x2="374" y2="392" stroke="rgba(255,255,255,0.06)" stroke-width="1"/>
+
+  <!-- Track 5 -->
+  <rect x="16" y="402" width="46" height="46" rx="10" fill="url(#artE)"/>
+  <text x="39" y="429" font-family="sans-serif" font-size="18" fill="white" text-anchor="middle">♪</text>
+  <text x="72" y="421" font-family="SF Pro Display, -apple-system, sans-serif" font-size="15" font-weight="600" fill="white">Crystal Rain</text>
+  <text x="72" y="438" font-family="SF Pro Display, -apple-system, sans-serif" font-size="12" fill="rgba(255,255,255,0.5)">Static Dreams · 4:33</text>
+  <path d="M368 425 L376 425 M376 425 L372 421 M376 425 L372 429" stroke="rgba(255,255,255,0.25)" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+  <line x1="72" y1="458" x2="374" y2="458" stroke="rgba(255,255,255,0.06)" stroke-width="1"/>
+
+  <!-- Track 6 -->
+  <rect x="16" y="468" width="46" height="46" rx="10" fill="url(#artA)"/>
+  <text x="39" y="495" font-family="sans-serif" font-size="18" fill="white" text-anchor="middle">♪</text>
+  <text x="72" y="487" font-family="SF Pro Display, -apple-system, sans-serif" font-size="15" font-weight="600" fill="white">Warp Drive</text>
+  <text x="72" y="504" font-family="SF Pro Display, -apple-system, sans-serif" font-size="12" fill="rgba(255,255,255,0.5)">Orbital Shift · 6:12</text>
+  <path d="M368 491 L376 491 M376 491 L372 487 M376 491 L372 495" stroke="rgba(255,255,255,0.25)" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+  <line x1="72" y1="524" x2="374" y2="524" stroke="rgba(255,255,255,0.06)" stroke-width="1"/>
+
+  <!-- Track 7 -->
+  <rect x="16" y="534" width="46" height="46" rx="10" fill="url(#artB)"/>
+  <text x="39" y="561" font-family="sans-serif" font-size="18" fill="white" text-anchor="middle">♪</text>
+  <text x="72" y="553" font-family="SF Pro Display, -apple-system, sans-serif" font-size="15" font-weight="600" fill="white">Ether Wind</text>
+  <text x="72" y="570" font-family="SF Pro Display, -apple-system, sans-serif" font-size="12" fill="rgba(255,255,255,0.5)">Prism · 3:28</text>
+  <path d="M368 557 L376 557 M376 557 L372 553 M376 557 L372 561" stroke="rgba(255,255,255,0.25)" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+
+  <!-- Mini Player -->
+  <rect x="12" y="672" width="366" height="64" rx="18" fill="rgba(30,10,48,0.92)"/>
+  <rect x="12" y="672" width="366" height="64" rx="18" fill="none" stroke="rgba(191,90,242,0.22)" stroke-width="1"/>
+  <rect x="20" y="680" width="48" height="48" rx="12" fill="url(#artB)"/>
+  <text x="44" y="707" font-family="sans-serif" font-size="20" fill="white" text-anchor="middle">♪</text>
+  <text x="78" y="699" font-family="SF Pro Display, -apple-system, sans-serif" font-size="14" font-weight="600" fill="white">Neon Horizon</text>
+  <text x="78" y="715" font-family="SF Pro Display, -apple-system, sans-serif" font-size="11" fill="rgba(255,255,255,0.5)">AURORA</text>
+  <!-- Pause button -->
+  <circle cx="320" cy="704" r="18" fill="rgba(191,90,242,0.15)"/>
+  <rect x="313" y="696" width="5" height="16" rx="2.5" fill="#BF5AF2"/>
+  <rect x="322" y="696" width="5" height="16" rx="2.5" fill="#BF5AF2"/>
+  <!-- Skip next -->
+  <path d="M343 696 L353 704 L343 712 Z" fill="rgba(255,255,255,0.6)"/>
+  <rect x="353" y="696" width="3" height="16" rx="1.5" fill="rgba(255,255,255,0.6)"/>
+  <!-- Progress bar -->
+  <rect x="20" y="730" width="358" height="2" rx="1" fill="rgba(255,255,255,0.1)"/>
+  <rect x="20" y="730" width="142" height="2" rx="1" fill="url(#acc)"/>
+  <circle cx="162" cy="731" r="4" fill="#BF5AF2" filter="url(#glow)"/>
+
+  <!-- Tab bar -->
+  <rect x="0" y="750" width="390" height="94" fill="url(#tabBar)"/>
+  <line x1="0" y1="750" x2="390" y2="750" stroke="rgba(255,255,255,0.06)" stroke-width="1"/>
+  <!-- Active Library tab -->
+  <rect x="12" y="756" width="84" height="52" rx="14" fill="url(#pill)"/>
+  <!-- Library icon -->
+  <path d="M46 770 L46 790 M54 766 L54 790 M38 774 L38 790" stroke="#BF5AF2" stroke-width="2" stroke-linecap="round"/>
+  <text x="54" y="808" font-family="SF Pro Display, -apple-system, sans-serif" font-size="10" font-weight="700" fill="#BF5AF2" text-anchor="middle">Library</text>
+  <!-- Search icon -->
+  <circle cx="152" cy="778" r="9" fill="none" stroke="rgba(255,255,255,0.4)" stroke-width="1.8"/>
+  <path d="M158 784 L163 789" stroke="rgba(255,255,255,0.4)" stroke-width="1.8" stroke-linecap="round"/>
+  <text x="152" y="808" font-family="SF Pro Display, -apple-system, sans-serif" font-size="10" fill="rgba(255,255,255,0.4)" text-anchor="middle">Search</text>
+  <!-- Radio icon -->
+  <path d="M243 769 Q250 763 257 769 M240 773 Q250 764 260 773 M246 778 Q250 774 254 778" fill="none" stroke="rgba(255,255,255,0.4)" stroke-width="1.8" stroke-linecap="round"/>
+  <circle cx="250" cy="782" r="2.5" fill="rgba(255,255,255,0.4)"/>
+  <text x="250" y="808" font-family="SF Pro Display, -apple-system, sans-serif" font-size="10" fill="rgba(255,255,255,0.4)" text-anchor="middle">Radio</text>
+  <!-- DJ icon -->
+  <circle cx="348" cy="778" r="9" fill="none" stroke="rgba(255,255,255,0.4)" stroke-width="1.8"/>
+  <circle cx="348" cy="778" r="3" fill="rgba(255,255,255,0.4)"/>
+  <path d="M348 769 L348 766" stroke="rgba(255,255,255,0.4)" stroke-width="1.8" stroke-linecap="round"/>
+  <text x="348" y="808" font-family="SF Pro Display, -apple-system, sans-serif" font-size="10" fill="rgba(255,255,255,0.4)" text-anchor="middle">DJ Mode</text>
+  <!-- Home indicator -->
+  <rect x="145" y="826" width="100" height="4" rx="2" fill="rgba(255,255,255,0.25)"/>
+</svg>

@@ -1,0 +1,107 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 340" width="1200" height="340">
+  <defs>
+    <linearGradient id="heroBg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#0a001a"/>
+      <stop offset="50%" stop-color="#0d0020"/>
+      <stop offset="100%" stop-color="#000000"/>
+    </linearGradient>
+    <linearGradient id="heroAcc" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#BF5AF2"/>
+      <stop offset="100%" stop-color="#9B3DD6"/>
+    </linearGradient>
+    <linearGradient id="heroText" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#ffffff"/>
+      <stop offset="60%" stop-color="#e0c0ff"/>
+      <stop offset="100%" stop-color="#BF5AF2"/>
+    </linearGradient>
+    <radialGradient id="orb1" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#BF5AF2" stop-opacity="0.35"/>
+      <stop offset="100%" stop-color="#BF5AF2" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="orb2" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#0A84FF" stop-opacity="0.2"/>
+      <stop offset="100%" stop-color="#0A84FF" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="orb3" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#FF453A" stop-opacity="0.15"/>
+      <stop offset="100%" stop-color="#FF453A" stop-opacity="0"/>
+    </radialGradient>
+    <filter id="heroGlow">
+      <feGaussianBlur stdDeviation="12" result="blur"/>
+      <feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge>
+    </filter>
+    <filter id="textGlow">
+      <feGaussianBlur stdDeviation="4" result="blur"/>
+      <feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge>
+    </filter>
+    <!-- Wave pattern -->
+    <pattern id="dots" x="0" y="0" width="24" height="24" patternUnits="userSpaceOnUse">
+      <circle cx="2" cy="2" r="1" fill="rgba(255,255,255,0.03)"/>
+    </pattern>
+  </defs>
+
+  <!-- Background -->
+  <rect width="1200" height="340" fill="url(#heroBg)"/>
+  <rect width="1200" height="340" fill="url(#dots)"/>
+
+  <!-- Ambient orbs -->
+  <ellipse cx="200" cy="170" rx="280" ry="200" fill="url(#orb1)"/>
+  <ellipse cx="900" cy="80" rx="200" ry="150" fill="url(#orb2)"/>
+  <ellipse cx="1050" cy="260" rx="180" ry="130" fill="url(#orb3)"/>
+  <ellipse cx="600" cy="340" rx="350" ry="120" fill="url(#orb1)" opacity="0.5"/>
+
+  <!-- Decorative waveform lines (left side) -->
+  <path d="M0 140 Q30 110 60 140 Q90 170 120 140 Q150 110 180 140 Q210 170 240 140" fill="none" stroke="rgba(191,90,242,0.15)" stroke-width="1.5"/>
+  <path d="M0 160 Q40 120 80 160 Q120 200 160 160 Q200 120 240 160" fill="none" stroke="rgba(191,90,242,0.1)" stroke-width="1"/>
+  <path d="M0 180 Q30 160 60 180 Q90 200 120 180 Q150 160 180 180 Q210 200 240 180" fill="none" stroke="rgba(191,90,242,0.08)" stroke-width="1"/>
+
+  <!-- Decorative waveform lines (right side) -->
+  <path d="M960 140 Q990 110 1020 140 Q1050 170 1080 140 Q1110 110 1140 140 Q1170 170 1200 140" fill="none" stroke="rgba(10,132,255,0.15)" stroke-width="1.5"/>
+  <path d="M960 160 Q1000 120 1040 160 Q1080 200 1120 160 Q1160 120 1200 160" fill="none" stroke="rgba(10,132,255,0.1)" stroke-width="1"/>
+
+  <!-- Vinyl record decoration (right) -->
+  <circle cx="1080" cy="170" r="110" fill="rgba(255,255,255,0.02)" stroke="rgba(191,90,242,0.12)" stroke-width="1"/>
+  <circle cx="1080" cy="170" r="90" fill="none" stroke="rgba(191,90,242,0.08)" stroke-width="0.8"/>
+  <circle cx="1080" cy="170" r="70" fill="none" stroke="rgba(191,90,242,0.06)" stroke-width="0.8"/>
+  <circle cx="1080" cy="170" r="50" fill="none" stroke="rgba(191,90,242,0.06)" stroke-width="0.8"/>
+  <circle cx="1080" cy="170" r="30" fill="rgba(191,90,242,0.12)"/>
+  <circle cx="1080" cy="170" r="8" fill="rgba(0,0,0,0.5)" stroke="rgba(191,90,242,0.3)" stroke-width="1"/>
+
+  <!-- Small vinyl left -->
+  <circle cx="120" cy="80" r="55" fill="rgba(255,255,255,0.015)" stroke="rgba(191,90,242,0.1)" stroke-width="1"/>
+  <circle cx="120" cy="80" r="40" fill="none" stroke="rgba(191,90,242,0.06)" stroke-width="0.8"/>
+  <circle cx="120" cy="80" r="25" fill="none" stroke="rgba(191,90,242,0.06)" stroke-width="0.8"/>
+  <circle cx="120" cy="80" r="14" fill="rgba(191,90,242,0.1)"/>
+  <circle cx="120" cy="80" r="4" fill="rgba(0,0,0,0.5)"/>
+
+  <!-- ♪ Note icon -->
+  <circle cx="565" cy="95" r="42" fill="url(#heroAcc)" filter="url(#heroGlow)"/>
+  <text x="565" y="112" font-family="sans-serif" font-size="42" fill="white" text-anchor="middle" filter="url(#heroGlow)">♪</text>
+
+  <!-- App name -->
+  <text x="630" y="148" font-family="SF Pro Display, -apple-system, Helvetica Neue, sans-serif" font-size="78" font-weight="900" fill="url(#heroText)" letter-spacing="-3" filter="url(#textGlow)">BeatDrop</text>
+
+  <!-- Tagline -->
+  <text x="634" y="184" font-family="SF Pro Display, -apple-system, Helvetica Neue, sans-serif" font-size="20" font-weight="400" fill="rgba(255,255,255,0.5)" letter-spacing="0.5">Your music. Elevated.</text>
+
+  <!-- Badges row -->
+  <!-- Android badge -->
+  <rect x="634" y="210" width="128" height="34" rx="10" fill="rgba(48,209,88,0.12)" stroke="rgba(48,209,88,0.3)" stroke-width="1"/>
+  <text x="698" y="231" font-family="SF Pro Display, -apple-system, sans-serif" font-size="13" font-weight="600" fill="#30D158" text-anchor="middle">Android 7+</text>
+  <!-- RN badge -->
+  <rect x="772" y="210" width="160" height="34" rx="10" fill="rgba(10,132,255,0.12)" stroke="rgba(10,132,255,0.3)" stroke-width="1"/>
+  <text x="852" y="231" font-family="SF Pro Display, -apple-system, sans-serif" font-size="13" font-weight="600" fill="#0A84FF" text-anchor="middle">React Native 0.73</text>
+  <!-- MIT badge -->
+  <rect x="942" y="210" width="88" height="34" rx="10" fill="rgba(191,90,242,0.12)" stroke="rgba(191,90,242,0.3)" stroke-width="1"/>
+  <text x="986" y="231" font-family="SF Pro Display, -apple-system, sans-serif" font-size="13" font-weight="600" fill="#BF5AF2" text-anchor="middle">MIT License</text>
+
+  <!-- Built by line -->
+  <text x="634" y="304" font-family="SF Pro Display, -apple-system, sans-serif" font-size="14" fill="rgba(255,255,255,0.3)">Built by </text>
+  <text x="692" y="304" font-family="SF Pro Display, -apple-system, sans-serif" font-size="14" font-weight="600" fill="rgba(191,90,242,0.85)" text-decoration="underline">laisadevstudios</text>
+  <text x="810" y="304" font-family="SF Pro Display, -apple-system, sans-serif" font-size="14" fill="rgba(255,255,255,0.3)"> · laisadevstudio.vercel.app</text>
+
+  <!-- Decorative circles bottom -->
+  <circle cx="180" cy="290" r="5" fill="rgba(191,90,242,0.4)"/>
+  <circle cx="200" cy="278" r="3" fill="rgba(191,90,242,0.25)"/>
+  <circle cx="215" cy="298" r="2" fill="rgba(191,90,242,0.2)"/>
+</svg>

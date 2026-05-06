@@ -1,0 +1,147 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="390" height="844" viewBox="0 0 390 844">
+  <defs>
+    <linearGradient id="bgS" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#080808"/>
+      <stop offset="100%" stop-color="#000000"/>
+    </linearGradient>
+    <linearGradient id="accS" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#BF5AF2"/>
+      <stop offset="100%" stop-color="#9B3DD6"/>
+    </linearGradient>
+    <linearGradient id="toggleOn" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#BF5AF2"/>
+      <stop offset="100%" stop-color="#9B3DD6"/>
+    </linearGradient>
+    <!-- EQ bar gradients -->
+    <linearGradient id="eqBar" x1="0" y1="1" x2="0" y2="0">
+      <stop offset="0%" stop-color="#BF5AF2"/>
+      <stop offset="100%" stop-color="#FF9F0A"/>
+    </linearGradient>
+  </defs>
+
+  <!-- Background -->
+  <rect width="390" height="844" rx="44" ry="44" fill="url(#bgS)"/>
+
+  <!-- Status bar -->
+  <text x="24" y="28" font-family="SF Pro Display, -apple-system, sans-serif" font-size="13" font-weight="600" fill="white">9:41</text>
+  <rect x="310" y="18" width="18" height="9" rx="2" fill="none" stroke="white" stroke-width="1.5"/>
+  <rect x="311" y="19" width="12" height="7" rx="1.5" fill="white"/>
+  <rect x="328.5" y="20.5" width="2" height="6" rx="1" fill="white"/>
+
+  <!-- Header -->
+  <text x="24" y="76" font-family="SF Pro Display, -apple-system, sans-serif" font-size="32" font-weight="800" fill="white" letter-spacing="-0.5">Settings</text>
+
+  <!-- ── APPEARANCE section ── -->
+  <text x="24" y="108" font-family="SF Pro Display, -apple-system, sans-serif" font-size="12" font-weight="600" fill="rgba(255,255,255,0.35)" letter-spacing="1">APPEARANCE</text>
+
+  <rect x="16" y="116" width="358" height="106" rx="16" fill="rgba(255,255,255,0.04)"/>
+  <rect x="16" y="116" width="358" height="106" rx="16" fill="none" stroke="rgba(255,255,255,0.07)" stroke-width="1"/>
+
+  <!-- Dark mode row -->
+  <text x="36" y="145" font-family="SF Pro Display, -apple-system, sans-serif" font-size="15" font-weight="500" fill="white">Dark Mode</text>
+  <text x="36" y="162" font-family="SF Pro Display, -apple-system, sans-serif" font-size="12" fill="rgba(255,255,255,0.4)">Follows system setting</text>
+  <!-- Toggle ON -->
+  <rect x="316" y="136" width="48" height="28" rx="14" fill="url(#toggleOn)"/>
+  <circle cx="351" cy="150" r="12" fill="white"/>
+
+  <!-- Divider -->
+  <line x1="36" y1="178" x2="358" y2="178" stroke="rgba(255,255,255,0.06)" stroke-width="1"/>
+
+  <!-- Accent colour row -->
+  <text x="36" y="202" font-family="SF Pro Display, -apple-system, sans-serif" font-size="15" font-weight="500" fill="white">Accent Colour</text>
+  <!-- Swatches -->
+  <circle cx="226" cy="200" r="11" fill="#BF5AF2"/>
+  <circle cx="226" cy="200" r="13" fill="none" stroke="white" stroke-width="2"/>
+  <circle cx="253" cy="200" r="11" fill="#0A84FF"/>
+  <circle cx="279" cy="200" r="11" fill="#30D158"/>
+  <circle cx="305" cy="200" r="11" fill="#FF9F0A"/>
+  <circle cx="331" cy="200" r="11" fill="#FF453A"/>
+  <circle cx="357" cy="200" r="11" fill="#FF2D55"/>
+
+  <!-- ── SLEEP TIMER section ── -->
+  <text x="24" y="244" font-family="SF Pro Display, -apple-system, sans-serif" font-size="12" font-weight="600" fill="rgba(255,255,255,0.35)" letter-spacing="1">SLEEP TIMER</text>
+
+  <rect x="16" y="252" width="358" height="88" rx="16" fill="rgba(255,255,255,0.04)"/>
+  <rect x="16" y="252" width="358" height="88" rx="16" fill="none" stroke="rgba(255,255,255,0.07)" stroke-width="1"/>
+
+  <text x="36" y="281" font-family="SF Pro Display, -apple-system, sans-serif" font-size="15" font-weight="500" fill="white">Set Timer</text>
+  <!-- Duration picker pills -->
+  <rect x="196" y="268" width="44" height="26" rx="9" fill="rgba(255,255,255,0.07)"/>
+  <text x="218" y="285" font-family="SF Pro Display, -apple-system, sans-serif" font-size="12" fill="rgba(255,255,255,0.4)" text-anchor="middle">15m</text>
+  <rect x="244" y="268" width="44" height="26" rx="9" fill="rgba(255,255,255,0.07)"/>
+  <text x="266" y="285" font-family="SF Pro Display, -apple-system, sans-serif" font-size="12" fill="rgba(255,255,255,0.4)" text-anchor="middle">30m</text>
+  <rect x="292" y="268" width="44" height="26" rx="9" fill="url(#accS)"/>
+  <text x="314" y="285" font-family="SF Pro Display, -apple-system, sans-serif" font-size="12" font-weight="700" fill="white" text-anchor="middle">1h</text>
+
+  <!-- Active timer display -->
+  <rect x="30" y="302" width="330" height="28" rx="10" fill="rgba(191,90,242,0.1)"/>
+  <rect x="30" y="302" width="330" height="28" rx="10" fill="none" stroke="rgba(191,90,242,0.25)" stroke-width="1"/>
+  <text x="46" y="320" font-family="SF Pro Display, -apple-system, sans-serif" font-size="13" font-weight="600" fill="#BF5AF2">⏱ Stops in 58:32</text>
+  <text x="346" y="320" font-family="SF Pro Display, -apple-system, sans-serif" font-size="12" fill="rgba(255,255,255,0.4)" text-anchor="end">Cancel</text>
+
+  <!-- ── EQ PRESETS section ── -->
+  <text x="24" y="366" font-family="SF Pro Display, -apple-system, sans-serif" font-size="12" font-weight="600" fill="rgba(255,255,255,0.35)" letter-spacing="1">EQ PRESETS</text>
+
+  <rect x="16" y="374" width="358" height="146" rx="16" fill="rgba(255,255,255,0.04)"/>
+  <rect x="16" y="374" width="358" height="146" rx="16" fill="none" stroke="rgba(255,255,255,0.07)" stroke-width="1"/>
+
+  <!-- Active preset name -->
+  <text x="36" y="402" font-family="SF Pro Display, -apple-system, sans-serif" font-size="15" font-weight="500" fill="white">Preset</text>
+  <text x="338" y="402" font-family="SF Pro Display, -apple-system, sans-serif" font-size="15" font-weight="600" fill="#BF5AF2" text-anchor="end">Bass Boost</text>
+
+  <!-- EQ mini bar chart -->
+  <rect x="30" y="415" width="330" height="74" rx="10" fill="rgba(0,0,0,0.25)"/>
+  <!-- Labels -->
+  <text x="52" y="498" font-family="SF Pro Display, -apple-system, sans-serif" font-size="8" fill="rgba(255,255,255,0.3)" text-anchor="middle">60Hz</text>
+  <text x="92" y="498" font-family="SF Pro Display, -apple-system, sans-serif" font-size="8" fill="rgba(255,255,255,0.3)" text-anchor="middle">250Hz</text>
+  <text x="132" y="498" font-family="SF Pro Display, -apple-system, sans-serif" font-size="8" fill="rgba(255,255,255,0.3)" text-anchor="middle">1kHz</text>
+  <text x="172" y="498" font-family="SF Pro Display, -apple-system, sans-serif" font-size="8" fill="rgba(255,255,255,0.3)" text-anchor="middle">2kHz</text>
+  <text x="212" y="498" font-family="SF Pro Display, -apple-system, sans-serif" font-size="8" fill="rgba(255,255,255,0.3)" text-anchor="middle">4kHz</text>
+  <text x="252" y="498" font-family="SF Pro Display, -apple-system, sans-serif" font-size="8" fill="rgba(255,255,255,0.3)" text-anchor="middle">8kHz</text>
+  <text x="292" y="498" font-family="SF Pro Display, -apple-system, sans-serif" font-size="8" fill="rgba(255,255,255,0.3)" text-anchor="middle">12kHz</text>
+  <text x="332" y="498" font-family="SF Pro Display, -apple-system, sans-serif" font-size="8" fill="rgba(255,255,255,0.3)" text-anchor="middle">16kHz</text>
+  <!-- Bars (bass boost shape: high bass, taper off) -->
+  <rect x="42" y="430" width="20" height="54" rx="4" fill="url(#eqBar)" opacity="0.9"/>
+  <rect x="82" y="440" width="20" height="44" rx="4" fill="url(#eqBar)" opacity="0.85"/>
+  <rect x="122" y="452" width="20" height="32" rx="4" fill="url(#eqBar)" opacity="0.7"/>
+  <rect x="162" y="458" width="20" height="26" rx="4" fill="url(#eqBar)" opacity="0.6"/>
+  <rect x="202" y="462" width="20" height="22" rx="4" fill="url(#eqBar)" opacity="0.5"/>
+  <rect x="242" y="465" width="20" height="19" rx="4" fill="url(#eqBar)" opacity="0.4"/>
+  <rect x="282" y="467" width="20" height="17" rx="4" fill="url(#eqBar)" opacity="0.35"/>
+  <rect x="322" y="468" width="20" height="16" rx="4" fill="url(#eqBar)" opacity="0.3"/>
+
+  <!-- Preset chips row -->
+  <rect x="16" y="530" width="358" height="44" rx="13" fill="rgba(255,255,255,0.03)"/>
+  <rect x="22" y="534" width="64" height="36" rx="10" fill="rgba(255,255,255,0.06)"/>
+  <text x="54" y="556" font-family="SF Pro Display, -apple-system, sans-serif" font-size="11" fill="rgba(255,255,255,0.4)" text-anchor="middle">Flat</text>
+  <rect x="90" y="534" width="76" height="36" rx="10" fill="url(#accS)"/>
+  <text x="128" y="556" font-family="SF Pro Display, -apple-system, sans-serif" font-size="11" font-weight="700" fill="white" text-anchor="middle">Bass Boost</text>
+  <rect x="170" y="534" width="60" height="36" rx="10" fill="rgba(255,255,255,0.06)"/>
+  <text x="200" y="556" font-family="SF Pro Display, -apple-system, sans-serif" font-size="11" fill="rgba(255,255,255,0.4)" text-anchor="middle">Treble</text>
+  <rect x="234" y="534" width="54" height="36" rx="10" fill="rgba(255,255,255,0.06)"/>
+  <text x="261" y="556" font-family="SF Pro Display, -apple-system, sans-serif" font-size="11" fill="rgba(255,255,255,0.4)" text-anchor="middle">Vocal</text>
+
+  <!-- ── STORAGE section ── -->
+  <text x="24" y="600" font-family="SF Pro Display, -apple-system, sans-serif" font-size="12" font-weight="600" fill="rgba(255,255,255,0.35)" letter-spacing="1">STORAGE</text>
+  <rect x="16" y="608" width="358" height="90" rx="16" fill="rgba(255,255,255,0.04)"/>
+  <rect x="16" y="608" width="358" height="90" rx="16" fill="none" stroke="rgba(255,255,255,0.07)" stroke-width="1"/>
+
+  <text x="36" y="637" font-family="SF Pro Display, -apple-system, sans-serif" font-size="15" font-weight="500" fill="white">Library</text>
+  <text x="354" y="637" font-family="SF Pro Display, -apple-system, sans-serif" font-size="15" font-weight="600" fill="#BF5AF2" text-anchor="end">1,842 tracks</text>
+
+  <line x1="36" y1="648" x2="358" y2="648" stroke="rgba(255,255,255,0.06)" stroke-width="1"/>
+
+  <text x="36" y="671" font-family="SF Pro Display, -apple-system, sans-serif" font-size="15" font-weight="500" fill="white">Playlists</text>
+  <text x="354" y="671" font-family="SF Pro Display, -apple-system, sans-serif" font-size="15" font-weight="600" fill="#BF5AF2" text-anchor="end">12</text>
+
+  <line x1="36" y1="682" x2="358" y2="682" stroke="rgba(255,255,255,0.06)" stroke-width="1"/>
+
+  <text x="36" y="700" font-family="SF Pro Display, -apple-system, sans-serif" font-size="14" fill="rgba(255,255,255,0.45)">Est. library size</text>
+  <text x="354" y="700" font-family="SF Pro Display, -apple-system, sans-serif" font-size="14" fill="rgba(255,255,255,0.45)" text-anchor="end">18.4 GB</text>
+
+  <!-- Built by footer -->
+  <text x="195" y="770" font-family="SF Pro Display, -apple-system, sans-serif" font-size="11" fill="rgba(255,255,255,0.2)" text-anchor="middle">BeatDrop v1.0.0 · Built by laisadevstudios</text>
+
+  <!-- Home indicator -->
+  <rect x="145" y="820" width="100" height="4" rx="2" fill="rgba(255,255,255,0.25)"/>
+</svg>

@@ -5,6 +5,10 @@ apply plugin: "com.facebook.react"
 react {
     entryFile = file("../index.js")
     hermesEnabled = true
+    // Bundle for ALL variants (debug + release). Without this the default is
+    // debuggableVariants=["debug"], which skips the JS bundle task for debug
+    // builds and leaves the debug APK without any JS — unusable as a sideload.
+    debuggableVariants = []
 }
 
 android {

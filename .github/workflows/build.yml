@@ -34,7 +34,6 @@ jobs:
         with:
           java-version: '17'
           distribution: temurin
-          cache: gradle
 
       - name: Set up Node.js 20
         uses: actions/setup-node@v4
@@ -144,20 +143,6 @@ jobs:
             echo "debug.keystore already exists"
           fi
 
-      - name: Bundle JS (Metro)
-        run: |
-          mkdir -p android/app/src/main/assets
-          npx react-native bundle \
-            --platform android \
-            --dev false \
-            --entry-file index.js \
-            --bundle-output android/app/src/main/assets/index.android.bundle \
-            --assets-dest android/app/src/main/res \
-            --reset-cache
-        env:
-          NODE_ENV: production
-          YOUTUBE_API_KEY: ${{ secrets.YOUTUBE_API_KEY }}
-
       - name: Build Debug APK
         working-directory: android
         run: |
@@ -170,6 +155,7 @@ jobs:
           ANDROID_NDK_HOME: ${{ env.ANDROID_NDK_HOME }}
           VERSION_CODE: ${{ github.run_number }}
           VERSION_NAME: "1.0.${{ github.run_number }}"
+          YOUTUBE_API_KEY: ${{ secrets.YOUTUBE_API_KEY }}
 
       - name: Build Release APK
         working-directory: android
@@ -183,6 +169,7 @@ jobs:
           ANDROID_NDK_HOME: ${{ env.ANDROID_NDK_HOME }}
           VERSION_CODE: ${{ github.run_number }}
           VERSION_NAME: "1.0.${{ github.run_number }}"
+          YOUTUBE_API_KEY: ${{ secrets.YOUTUBE_API_KEY }}
 
       - name: Sign Release APK (if keystore secret set)
         if: ${{ env.KEYSTORE_BASE64 != '' }}

@@ -28,13 +28,17 @@ def safeVersionCode = {
 }
 
 android {
-    namespace "com.laisadevstudio.beatdrop"
+    namespace "com.beatdrop"
     compileSdk rootProject.ext.compileSdkVersion
     buildToolsVersion rootProject.ext.buildToolsVersion
     ndkVersion rootProject.ext.ndkVersion
 
+    buildFeatures {
+        buildConfig = true
+    }
+
     defaultConfig {
-        applicationId "com.laisadevstudio.beatdrop"
+        applicationId "com.beatdrop"
         minSdk rootProject.ext.minSdkVersion
         targetSdk rootProject.ext.targetSdkVersion
         versionCode safeVersionCode()

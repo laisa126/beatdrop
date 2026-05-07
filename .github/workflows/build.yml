@@ -151,7 +151,7 @@ jobs:
           VERSION_NAME: "1.0.${{ github.run_number }}"
           YOUTUBE_API_KEY: ${{ secrets.YOUTUBE_API_KEY }}
 
-      - name: Sign Release APK (if keystore secret set)
+      - name: Sign Release APK (production keystore)
         if: ${{ env.KEYSTORE_BASE64 != '' }}
         uses: r0adkll/sign-android-release@v1
         with:
@@ -163,6 +163,24 @@ jobs:
         env:
           KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
           BUILD_TOOLS_VERSION: "35.0.0"
+
+      - name: Sign Release APK with debug keystore (fallback)
+        if: ${{ env.KEYSTORE_BASE64 == '' }}
+        run: |
+          APK=$(find android/app/build/outputs/apk/release -name "*.apk" | head -1)
+          SIGNED="${APK%.apk}-signed.apk"
+          $ANDROID_HOME/build-tools/35.0.0/apksigner sign \
+            --ks android/app/debug.keystore \
+            --ks-key-alias androiddebugkey \
+            --ks-pass pass:android \
+            --key-pass pass:android \
+            --out "$SIGNED" \
+            "$APK"
+          rm "$APK"
+          mv "$SIGNED" "$APK"
+          echo "Signed with debug keystore: $APK"
+        env:
+          KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
 
       - name: Rename Release APK
         id: rename

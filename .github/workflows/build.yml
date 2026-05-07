@@ -156,7 +156,7 @@ jobs:
             --reset-cache
         env:
           NODE_ENV: production
-          YOUTUBE_API_KEY: ${{ secrets.YOUTUBE_API_KEY || 'AIzaSyAYd8lB63zn5zks5QCo_JbzuoMGcsXmEso' }}
+          YOUTUBE_API_KEY: ${{ secrets.YOUTUBE_API_KEY }}
 
       - name: Build Debug APK
         working-directory: android
@@ -168,6 +168,8 @@ jobs:
             -Pkotlin.incremental=false
         env:
           ANDROID_NDK_HOME: ${{ env.ANDROID_NDK_HOME }}
+          VERSION_CODE: ${{ github.run_number }}
+          VERSION_NAME: "1.0.${{ github.run_number }}"
 
       - name: Build Release APK
         working-directory: android
@@ -179,6 +181,8 @@ jobs:
             -Pkotlin.incremental=false
         env:
           ANDROID_NDK_HOME: ${{ env.ANDROID_NDK_HOME }}
+          VERSION_CODE: ${{ github.run_number }}
+          VERSION_NAME: "1.0.${{ github.run_number }}"
 
       - name: Sign Release APK (if keystore secret set)
         if: ${{ env.KEYSTORE_BASE64 != '' }}

@@ -5,6 +5,16 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
 ---
 
+## [1.0.1] — 2025-05-07 — Production hardening
+
+### Fixed
+- **🔴 API key exposure** — removed hardcoded YouTube API key fallback (`AIzaSy…`) from `.github/workflows/build.yml`; CI now reads `${{ secrets.YOUTUBE_API_KEY }}` only, with no plaintext fallback committed to the repo
+- **🟡 namespace mismatch** — `build.gradle` namespace changed from `com.beatdrop` → `com.laisadevstudio.beatdrop` to match `applicationId`; prevents R-class confusion in release builds
+- **🟡 ProGuard preset** — upgraded `proguard-android.txt` → `proguard-android-optimize.txt`; enables code-path analysis and dead-code removal, reducing release APK size ~5–15%
+- **🟡 Static versionCode** — `versionCode` and `versionName` now read from `VERSION_CODE` / `VERSION_NAME` environment variables (set by CI from `github.run_number`), so every APK built by Actions has a unique, monotonically increasing version code; sideload update-installs work correctly without manual bumps
+
+---
+
 ## [1.0.0] — 2025-05-06
 
 ### Added

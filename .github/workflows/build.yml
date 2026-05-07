@@ -50,10 +50,13 @@ jobs:
           restore-keys: |
             npm-v4-${{ runner.os }}-
 
-      # npm ci is faster and reproducible when a lockfile is present
+      # npm ci is faster and reproducible when a lockfile is present.
+      # NOTE: always run install — even on cache-hit the restore may be
+      # incomplete or node_modules may be absent if the cache was poisoned.
+      # `npm ci --prefer-offline` reuses cached tarballs but still links all
+      # packages, ensuring native_modules.gradle can resolve at config time.
       - name: Install JS dependencies
-        if: steps.cache-npm.outputs.cache-hit != 'true'
-        run: npm ci --legacy-peer-deps
+        run: npm ci --legacy-peer-deps --prefer-offline
 
       - name: Install Android SDK + NDK + CMake
         run: |

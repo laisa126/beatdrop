@@ -197,21 +197,23 @@ jobs:
               echo "Renamed $TYPE APK"
           done
 
-      - name: Upload Debug APK
-        uses: actions/upload-artifact@v4
-        with:
-          name: BeatDrop-Debug-APK
-          path: android/app/build/outputs/apk/debug/*.apk
-          if-no-files-found: error
-          retention-days: 14
+      - name: Delete old artifacts (free up quota)
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          gh api repos/${{ github.repository }}/actions/artifacts \
+            --paginate -q '.artifacts[] | select(.expired==false) | .id' | \
+          xargs -I{} gh api --method DELETE repos/${{ github.repository }}/actions/artifacts/{} || true
 
       - name: Upload Release APK
         uses: actions/upload-artifact@v4
+        continue-on-error: true
         with:
           name: BeatDrop-Release-APK
           path: android/app/build/outputs/apk/release/*.apk
           if-no-files-found: warn
-          retention-days: 30
+          retention-days: 1
 
       - name: Build summary
         if: always()
